@@ -80,6 +80,7 @@ logs/
 !/web/tests/e2e/fixtures/synthetic-video.mp4
 # 手机扫码测试用的二维码与说明页
 !/docs/assets/qr/*.png
+!/docs/images/orders.png
 *.sql
 !/backend/sql/forgeflow_schema.sql
 !/backend/sql/quartz.sql
