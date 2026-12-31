@@ -78,7 +78,7 @@
     </el-form>
     <div class="wrapper">
       <div class="container">
-        <GanttChar class="left-container" ref="ganttChar" :tasks="tasks"></GanttChar>
+        <GanttChar class="left-container" :tasks="tasks"></GanttChar>
       </div>
     </div>
     <el-table
@@ -370,7 +370,6 @@ export default {
       listGanttTaskList(this.queryParams).then(response =>{
         this.tasks.data = response.data.data;
         this.tasks.links = response.data.links;
-        this.$refs.ganttChar.reload();
       });
     },
 
@@ -440,10 +439,6 @@ export default {
       this.activeProcess =0;
       this.autoGenFlag = false;
       this.resetForm("form");
-    },
-    //甘特图按钮点击
-    openGanttChart(){
-      this.$refs.ganttChar.showFlag =true;
     },
     //Step点击
     handleStepClick(index){

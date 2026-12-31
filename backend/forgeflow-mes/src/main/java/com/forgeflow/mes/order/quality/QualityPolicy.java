@@ -20,7 +20,7 @@ final class QualityPolicy {
         for(String item:names) NAMES.put("FORGEFLOW-N"+item.substring(0,3), item.substring(3));
         NAMES.put("FORGEFLOW-EXTRA","其他工序");
     }
-    static final String COLUMNS="SELECT id,enabled,strict_photos AS strictPhotos,modes FROM mes_quality_policy ";
+    static final String COLUMNS="SELECT id,enabled,strict_photos AS strictPhotos,CAST(modes AS CHAR CHARACTER SET utf8mb4) modes FROM mes_quality_policy ";
     static Map<String,Object> map(Object... values) {
         Map<String,Object> row=new LinkedHashMap<>();
         for(int i=0;i<values.length;i+=2) row.put((String)values[i],values[i+1]);

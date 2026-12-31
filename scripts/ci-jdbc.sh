@@ -64,7 +64,7 @@ migrations=(backend/sql/migrations/*.sql)
 [[ $(query "SELECT COUNT(*) FROM schema_migration WHERE status IN ('baseline','applied')") == "${#migrations[@]}" ]]
 [[ $(query 'SELECT @@server_uuid') == "$server_uuid" ]]
 
-url='jdbc:mysql://127.0.0.1:39306/forgeflow_test?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai'
+url='jdbc:mysql://127.0.0.1:39306/forgeflow_test?permitMysqlScheme=true&sslMode=disable&allowPublicKeyRetrieval=true&connectionTimeZone=Asia/Shanghai'
 for group in FLOW BATCH WORKSHOP PACKAGING_HANDOFF PLATING_TASK COATING_PROOF PRINTING_HANDOFF ROUTING STAGE_EXCEPTION STAMPING_PHOTO; do
   export "FORGEFLOW_${group}_TEST_URL=$url" "FORGEFLOW_${group}_TEST_USER=forgeflow_local" "FORGEFLOW_${group}_TEST_PASSWORD=$LOCAL_DB_PASSWORD"
 done

@@ -49,7 +49,9 @@ Set-Location forgeflow-mes
 | test | 49082 | 49080 | forgeflow_test | forgeflow-collab-test |
 | dev | 48082 | 48080 | forgeflow_dev | forgeflow-collab-dev |
 
-两种环境分别使用独立卷和随机凭据，默认只监听本机。MySQL 和 Redis 不对宿主机发布端口。开发环境把命令中的 `test` 换成 `dev`，配置保存到 `.env.dev`。若 Docker 提示地址池耗尽，请向本机管理员申请未占用的子网，不要清理其他项目的网络或卷。
+两种环境分别使用独立卷和随机凭据，默认只监听本机。MySQL 和 Valkey 不对宿主机发布端口。开发环境把命令中的 `test` 换成 `dev`，配置保存到 `.env.dev`。若 Docker 提示地址池耗尽，请向本机管理员申请未占用的子网，不要清理其他项目的网络或卷。
+
+从旧版升级时，先备份数据库、运行文件和本机配置，再重新构建。缓存服务沿用 Compose 服务名 `redis`，改用 Valkey 和独立的 `valkey` 卷。旧 `redis` 卷保留，缓存和登录会话不迁移，首次升级后需重新登录。请勿将旧缓存卷直接挂到新服务。数据库仍使用 MySQL，自定义 JDBC 地址请参照 [Compose 配置](compose.yaml) 为 MariaDB Connector/J 启用 `permitMysqlScheme=true`。报表统一使用 Noto Sans SC，已有模板请复核换行和分页。
 
 ## 试用和验证
 
@@ -76,7 +78,7 @@ Set-Location forgeflow-mes
 | miniapp | uni-app、H5 与微信小程序 |
 | scripts/order_import | Excel 订单与内嵌图稿解析、批量导入、日常开单模板及校验 |
 | tools/recognition | 本地图片索引、图号检索与匹配工具 |
-| infra | MySQL、Redis、Java、Nginx 容器配置及可选本机网关 |
+| infra | MySQL、Valkey、Java、Nginx 容器配置及可选本机网关 |
 
 ## 工艺路线和业务数据
 
@@ -100,7 +102,7 @@ python -m scripts.order_import.daily scan --help
 | --- | --- |
 | backend | JDK 8 和 Maven 3.9，运行 `mvn -B -ntp test`，打包运行 `mvn -pl forgeflow-admin -am package` |
 | web | Node.js 22.12 或更新，依次运行 `npm ci`、`npm test`、`npm run build:prod` |
-| legacy-web | 参照本目录 .nvmrc，依次运行 `npm ci --legacy-peer-deps`、`npm run build:prod`。使用较新 Node 时旧工具链可能需要在单次构建环境设置 NODE_OPTIONS=--openssl-legacy-provider |
+| legacy-web | 参照本目录 .nvmrc，依次运行 `npm ci --legacy-peer-deps`、`node tests/schedule.cjs`、`node tests/calendar.cjs`、`npm run build:prod`。使用较新 Node 时旧工具链可能需要在单次构建环境设置 NODE_OPTIONS=--openssl-legacy-provider |
 | miniapp | Node.js 22，运行 `pnpm install --frozen-lockfile`、`pnpm test`、`pnpm build:h5`、`pnpm build:mp-weixin` |
 
 微信 AppID 保持空白，开发者需自行配置项目身份和合法服务域名。扫码根地址默认使用不可解析的演示域名。真机扫码前需要为独立部署配置可信的 HTTPS 服务和 `FORGEFLOW_FLOW_SCAN_BASE_URL`。

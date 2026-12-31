@@ -107,7 +107,7 @@ foreach ($group in ($containers | Where-Object {
     "Containers $($group.Name): $($group.Count)"
 }
 foreach ($volume in (Invoke-InventoryDocker volume ls --format '{{.Name}}')) {
-    if ($volume -cmatch '^(forgeflow-collab-(dev|test(-[a-z0-9]+)*))_(mysql|redis|runtime)$' -and
+    if ($volume -cmatch '^(forgeflow-collab-(dev|test(-[a-z0-9]+)*))_(mysql|redis|valkey|runtime)$' -and
         (!$Project -or $Matches[1] -ceq $Project)) { "Retained volume $volume" }
 }
 if ($issues.Count) {

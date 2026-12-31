@@ -15,12 +15,12 @@ services:
       timeout: 5s
       retries: 30
   redis:
-    image: redis:7.4.7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    image: valkey/valkey:8.1.13-alpine
+    command: ["valkey-server", "--appendonly", "yes"]
     volumes:
-      - redis:/data
+      - valkey:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 15
@@ -67,7 +67,7 @@ services:
       dockerfile: infra/docker/backend.Dockerfile
     environment:
       SPRING_PROFILES_ACTIVE: druid
-      DB_URL: jdbc:mysql://mysql:3306/${LOCAL_DB_NAME}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      DB_URL: jdbc:mysql://mysql:3306/${LOCAL_DB_NAME}?permitMysqlScheme=true&sslMode=disable&allowPublicKeyRetrieval=true&connectionTimeZone=Asia/Shanghai
       DB_USERNAME: forgeflow_local
       DB_PASSWORD: ${LOCAL_DB_PASSWORD:?run scripts/local.ps1}
       REDIS_HOST: redis
@@ -128,5 +128,5 @@ services:
 
 volumes:
   mysql:
-  redis:
+  valkey:
   runtime:

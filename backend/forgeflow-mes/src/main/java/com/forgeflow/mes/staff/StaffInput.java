@@ -1,5 +1,6 @@
 package com.forgeflow.mes.staff;
 
+import com.forgeflow.mes.JdbcJson;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.forgeflow.common.exception.ServiceException;
@@ -89,12 +90,12 @@ final class StaffInput {
     }
     static List<Long> jsonIds(Object value) {
         if (value==null) return Collections.emptyList();
-        try { return JSON.readValue(value.toString(),new TypeReference<List<Long>>(){}); }
+        try { return JSON.readValue(JdbcJson.text(value),new TypeReference<List<Long>>(){}); }
         catch(Exception e) { throw conflict("岗位授权配置无法读取，请联系管理员"); }
     }
     static List<String> jsonCodes(Object value) {
         if (value==null) return Collections.emptyList();
-        try { return JSON.readValue(value.toString(),new TypeReference<List<String>>(){}); }
+        try { return JSON.readValue(JdbcJson.text(value),new TypeReference<List<String>>(){}); }
         catch(Exception e) { throw conflict("部门工序配置无法读取，请联系管理员"); }
     }
     static Map<String,Object> map(Object... pairs) {

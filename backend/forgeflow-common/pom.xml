@@ -155,6 +155,17 @@
             <groupId>com.bstek.ureport</groupId>
             <artifactId>ureport2-console</artifactId>
             <version>2.2.9</version>
+            <exclusions>
+                <!-- The admin module supplies the OpenPDF exporter and Noto Sans SC. -->
+                <exclusion>
+                    <groupId>com.itextpdf</groupId>
+                    <artifactId>itextpdf</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.bstek.ureport</groupId>
+                    <artifactId>ureport2-font</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
     </dependencies>

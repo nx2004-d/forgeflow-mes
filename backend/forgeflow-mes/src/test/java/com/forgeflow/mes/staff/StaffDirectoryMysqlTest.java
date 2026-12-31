@@ -4,6 +4,7 @@ import com.forgeflow.common.core.domain.entity.SysUser;
 import com.forgeflow.common.core.domain.model.LoginUser;
 import com.forgeflow.common.exception.ServiceException;
 import com.forgeflow.common.utils.SecurityUtils;
+import com.forgeflow.mes.JdbcJson;
 import com.forgeflow.mes.badge.BadgeOrderFlowMysqlTest;
 import com.forgeflow.mes.badge.mapper.BadgeUserDepartmentMapper;
 import com.forgeflow.mes.badge.service.impl.BadgeUserDepartmentServiceImpl;
@@ -93,10 +94,10 @@ public class StaffDirectoryMysqlTest {
             +"WHERE department_code=? AND name=? AND enabled=1",department,name);
         new StaffGrantPolicy(db).validate(jsonIds(row.get("role_ids")),jsonIds(row.get("workshop_ids")));
         assertEquals(name,workshops,db.queryForObject("SELECT COALESCE(GROUP_CONCAT(workshop_code ORDER BY workshop_code),'') "
-            +"FROM md_workshop WHERE JSON_CONTAINS(?,CAST(workshop_id AS JSON))",String.class,row.get("workshop_ids")));
+            +"FROM md_workshop WHERE JSON_CONTAINS(?,CAST(workshop_id AS JSON))",String.class,JdbcJson.text(row.get("workshop_ids"))));
         assertEquals(name,permissions,db.queryForObject("SELECT GROUP_CONCAT(m.perms ORDER BY m.perms) FROM sys_role_menu rm "
             +"JOIN sys_menu m USING(menu_id) WHERE m.status='0' AND JSON_CONTAINS(?,CAST(rm.role_id AS JSON))",
-            String.class,row.get("role_ids")));
+            String.class,JdbcJson.text(row.get("role_ids"))));
     }
 
     @SuppressWarnings("unchecked")

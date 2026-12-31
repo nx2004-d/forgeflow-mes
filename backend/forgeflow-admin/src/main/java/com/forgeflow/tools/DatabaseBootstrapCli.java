@@ -67,7 +67,7 @@ public final class DatabaseBootstrapCli
         char[] adminPassword = readConfirmedAdminPassword();
         try
         {
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            Class.forName("org.mariadb.jdbc.Driver");
             String serverUrl = jdbcUrl(options, null);
             String databaseUrl = jdbcUrl(options, options.database);
 
@@ -388,10 +388,10 @@ public final class DatabaseBootstrapCli
 
     private static String jdbcUrl(Options options, String database)
     {
-        String catalog = database == null ? "" : "/" + database;
+        String catalog = database == null ? "/" : "/" + database;
         return "jdbc:mysql://" + options.host + ":" + options.port + catalog
-                + "?useUnicode=true&characterEncoding=utf8&useSSL=false"
-                + "&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+                + "?permitMysqlScheme=true&sslMode=disable"
+                + "&allowPublicKeyRetrieval=true&connectionTimeZone=UTC";
     }
 
     private static char[] readConfirmedAdminPassword()

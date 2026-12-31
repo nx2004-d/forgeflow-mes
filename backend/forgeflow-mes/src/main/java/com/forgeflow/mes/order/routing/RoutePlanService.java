@@ -1,5 +1,6 @@
 package com.forgeflow.mes.order.routing;
 
+import com.forgeflow.mes.JdbcJson;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.forgeflow.common.exception.ServiceException;
@@ -81,7 +82,7 @@ public class RoutePlanService {
 
     private List<Map<String,Object>> parseExtras(Object raw) {
         try {
-            return json.readValue(String.valueOf(raw), new TypeReference<List<Map<String,Object>>>(){});
+            return json.readValue(JdbcJson.text(raw), new TypeReference<List<Map<String,Object>>>(){});
         } catch(Exception e) { throw conflict("模板附加工序配置异常，请联系路线管理员"); }
     }
 

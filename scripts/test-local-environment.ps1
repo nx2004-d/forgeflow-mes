@@ -22,7 +22,7 @@ function docker {
             $count = if ($case -eq 'endpoint') { 1 } else { 0 }
             "$networkId|$network|bridge|local|$label|default|$count"
         }
-        'volume ls *' { "${fixture}_mysql"; 'other_volume' }
+        'volume ls *' { "${fixture}_mysql"; "${fixture}_redis"; "${fixture}_valkey"; 'other_volume' }
         'ps -a *' {
             if ($case -eq 'stopped') { "other|exited|$network|" }
             if ($case -eq 'same') { "$fixture|running|$network|127.0.0.1:49082->80/tcp, 127.0.0.1:49080->8080/tcp" }
@@ -52,7 +52,8 @@ try {
     $env:DOCKER_CONTEXT = 'fixture'
     $case = 'empty'
     $report = & $check -WarningAction SilentlyContinue | Out-String
-    if ($report -notmatch $network -or $report -notmatch "${fixture}_mysql" -or $report -match 'other_volume') {
+    if ($report -notmatch $network -or $report -notmatch "${fixture}_mysql" -or
+        $report -notmatch "${fixture}_redis" -or $report -notmatch "${fixture}_valkey" -or $report -match 'other_volume') {
         throw 'Wrong inventory scope.'
     }
     foreach ($name in @('forgeflow-collab-dev', 'forgeflow-collab-test')) {

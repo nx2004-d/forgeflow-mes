@@ -1,5 +1,6 @@
 package com.forgeflow.mes.order.quality;
 
+import com.forgeflow.mes.JdbcJson;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -55,7 +56,7 @@ public final class QualityArtwork {
             facts.get("originals"),art));
     }
     static List<?> list(Object raw) {
-        try {return JSON.readValue(raw.toString(),List.class);}
+        try {return JSON.readValue(JdbcJson.text(raw),List.class);}
         catch(Exception e){throw conflict("检查项记录不完整，请主管核对");}
     }
 

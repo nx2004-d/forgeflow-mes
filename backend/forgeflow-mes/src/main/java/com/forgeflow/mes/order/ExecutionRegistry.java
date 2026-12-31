@@ -1,5 +1,6 @@
 package com.forgeflow.mes.order;
 
+import com.forgeflow.mes.JdbcJson;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.forgeflow.common.exception.ServiceException;
 import com.forgeflow.common.utils.SecurityUtils;
@@ -18,7 +19,7 @@ final class ExecutionRegistry {
     static ServiceException conflict(String msg){return new ServiceException(msg,409);}
     @SuppressWarnings("unchecked")
     static <T> T parse(Object value,Class<T> type){
-        try { return JSON.readValue(value.toString(),type); }
+        try { return JSON.readValue(JdbcJson.text(value),type); }
         catch (Exception e) { throw new IllegalStateException("订单版本记录无法读取",e); }
     }
     static Map<String,Object> map(Object... pairs) {
