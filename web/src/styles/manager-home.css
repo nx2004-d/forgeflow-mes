@@ -1,0 +1,54 @@
+.manager-home{--green:#066553;--line:#dce8e3;--muted:#607a72;color:#163b32}
+.manager-home a,.manager-home button{color:var(--green);font-size:14px;text-decoration:none}
+.manager-home a:hover,.manager-home button:hover{color:#0b826e;text-decoration:underline}
+.manager-home button{font-family:inherit;cursor:pointer;background:none;border:0}
+.manager-home svg{height:19px;width:19px;flex-shrink:0}
+.mh-top,.mh-pins,.mh-top form,.mh-row,.mh-item,.mh-stats span{display:flex;align-items:center;gap:10px}
+.mh-top form{flex:1;max-width:510px;margin-right:auto;min-width:0;gap:0}
+.mh-top input{flex:1;min-width:0;height:42px;border:1px solid #ccdcd6;border-radius:9px 0 0 9px;padding:8px 14px;font:inherit}
+.mh-top a,.mh-top button{border:1px solid #ccdcd6;background:white;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:8px 14px;font-weight:600}
+.mh-top button{border-left:0;border-radius:0 9px 9px 0}
+.mh-top .mh-primary,.mh-top .mh-primary:hover{background:var(--green);color:white}
+.mh-pins{flex-wrap:wrap;margin:14px 0;gap:8px 14px;color:#34574e;font-size:13px}
+.mh-pins a,.mh-pins button{font-size:13px;padding:6px 0}
+.mh-pins button,.manager-home small{color:var(--muted)}
+.manager-home small{font-size:13px;font-weight:400}
+.manager-home section{border:1px solid var(--line);border-radius:14px;background:#fff;min-width:0}
+.mh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:19px 0}
+.mh-stats a{display:grid;gap:7px;padding:0 clamp(12px,1.6vw,28px);color:#32534b;min-width:0;overflow-wrap:anywhere}
+.mh-stats a+a{border-left:1px solid var(--line)}
+.mh-stats strong{font-size:clamp(24px,2.1vw,36px);font-weight:650;color:#123d35}
+.mh-stats svg{box-sizing:content-box;background:#e6f5f0;padding:7px;border-radius:9px;color:#10765e}
+.mh-stats a:nth-child(2) svg{background:#eaf2fd;color:#2b6995}
+.mh-stats a:nth-child(3) svg{background:#fff3dd;color:#8f621c}
+.mh-stats a:nth-child(4) svg{background:#f1edfc;color:#665a93}
+.mh-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);gap:18px;margin-top:18px}
+.mh-grid section{padding:18px 20px 14px;display:flex;flex-direction:column}
+.mh-row,.mh-item{justify-content:space-between}
+.mh-row h2{font-size:18px;color:#183a33;margin:0}
+.mh-tabs{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0 0;margin:0 0 8px}
+.mh-tabs button{padding:10px 0;white-space:nowrap;border-bottom:3px solid transparent;color:#48635d}
+.mh-tabs button[aria-pressed=true]{font-weight:bold;border-color:var(--green);color:var(--green)}
+.mh-tabs b{padding:3px 5px;font-size:12px;border-radius:5px;background:#eff4f2}
+.mh-tabs button:first-child b{background:#fceae5;color:#a93e27}
+.mh-item{padding:14px 0;border-bottom:1px solid #ebf0ee}
+.mh-item span{display:grid;min-width:0;gap:5px}
+.mh-item small,.mh-item b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mh-item em{font-style:normal;flex-shrink:0}
+.mh-empty{display:grid;gap:12px;flex:1;justify-items:center;align-content:center;text-align:center;padding:16px;}
+.mh-empty svg{color:var(--green);width:36px;height:36px}
+.mh-all{margin-top:auto;text-align:center;padding:14px 0 3px}
+.mh-bar{margin-top:14px;display:grid;gap:10px;grid-template-columns:100px 1fr auto;align-items:center;min-height:27px}
+.mh-bar i,.mh-bar b{display:block;background:#f0f4f2;border-radius:4px;height:9px}
+.mh-bar b{background:#23917c}
+.mh-foot{margin-top:12px}
+.manager-home [role=alert]{color:#a73b29;padding:12px}
+.ws-notice{color:#135d4f;font-size:14px;padding:7px 10px;text-decoration:none}
+@media(max-width:1100px){.mh-grid{grid-template-columns:1fr}.mh-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 0}.mh-stats a:nth-child(3){border:0}}
+@media(max-width:680px){
+ .mh-top{flex-wrap:wrap;gap:8px}.mh-top form{flex-basis:100%;max-width:none}.mh-top a{flex:1}
+ .mh-grid section{padding:14px 12px}.mh-grid{gap:12px;margin-top:12px}
+ .mh-stats span{font-size:13px;gap:6px}.mh-stats svg{height:16px;width:16px;padding:5px}.mh-stats strong{font-size:22px}
+ .manager-home small{font-size:12px}.mh-tabs{gap:3px 12px}.mh-tabs button{font-size:13px}
+ .mh-pins{gap:4px 10px;margin:9px 0}.mh-bar{margin-top:11px}
+}

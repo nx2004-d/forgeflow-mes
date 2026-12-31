@@ -1,0 +1,132 @@
+services:
+  mysql:
+    image: mysql:8.0.44
+    environment:
+      MYSQL_DATABASE: ${LOCAL_DB_NAME:?run scripts/local.ps1}
+      MYSQL_USER: forgeflow_local
+      MYSQL_PASSWORD: ${LOCAL_DB_PASSWORD:?run scripts/local.ps1}
+      MYSQL_ROOT_PASSWORD: ${LOCAL_MYSQL_ROOT_PASSWORD:?run scripts/local.ps1}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP --host=127.0.0.1 --user=$$MYSQL_USER --database=$$MYSQL_DATABASE --execute='SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7.4.7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  db-init:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    command: ["bash", "/app/init-database.sh"]
+    environment:
+      FORGEFLOW_DB_NAME: ${LOCAL_DB_NAME:?run scripts/local.ps1}
+      FORGEFLOW_DB_USER: forgeflow_local
+      FORGEFLOW_DB_PASSWORD: ${LOCAL_DB_PASSWORD:?run scripts/local.ps1}
+      FORGEFLOW_ADMIN_PASSWORD: ${LOCAL_ADMIN_PASSWORD:?run scripts/local.ps1}
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+  # 仅协作环境。新库从种子记录的版本开始，未标记的旧库须先确认一次起点。
+  db-migrate:
+    image: mysql:8.0.44
+    command: ["bash", "/migrate.sh"]
+    environment:
+      FORGEFLOW_DB_NAME: ${LOCAL_DB_NAME:?run scripts/local.ps1}
+      FORGEFLOW_DB_USER: forgeflow_local
+      FORGEFLOW_DB_PASSWORD: ${LOCAL_DB_PASSWORD:?run scripts/local.ps1}
+      FORGEFLOW_DB_HOST: mysql
+      FORGEFLOW_MIGRATION_DIR: /migrations
+      FORGEFLOW_MIGRATION_LEDGER_SQL: /schema_migration.sql
+      TZ: Asia/Shanghai
+    # mysql 镜像默认声明了数据卷。客户端无需持久化任何数据。
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ./backend/sql/migrations:/migrations:ro
+      - ./backend/sql/schema_migration.sql:/schema_migration.sql:ro
+      - ./infra/db/migrate.sh:/migrate.sh:ro
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    restart: "no"
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: druid
+      DB_URL: jdbc:mysql://mysql:3306/${LOCAL_DB_NAME}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      DB_USERNAME: forgeflow_local
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:?run scripts/local.ps1}
+      REDIS_HOST: redis
+      FORGEFLOW_UPLOAD_DIR: /runtime/uploads
+      FORGEFLOW_ORDER_ARTWORK_DIR: /runtime/artwork
+      FORGEFLOW_BATCH_EVIDENCE_DIR: /runtime/batch-evidence
+      FORGEFLOW_PRINTING_PHOTO_BACKUP_DIR: /runtime/printing-photo-backup
+      FORGEFLOW_PRINTING_SCREEN_ROOT: /runtime/printing-screens
+      FORGEFLOW_PRINTING_ARCHIVE_INDEX: /runtime/printing-index/archive-index.json
+      FORGEFLOW_PRINTING_REFERENCE_DIR: /runtime/printing-index/reference
+      FORGEFLOW_PRINTING_SCREEN_CACHE: /runtime/printing-screen-cache
+      FORGEFLOW_TOKEN_SECRET: ${LOCAL_TOKEN_SECRET:?run scripts/local.ps1}
+      FORGEFLOW_TOKEN_EXPIRE_MINUTES: 30
+      FORGEFLOW_DEMO_ENABLED: "false"
+      FORGEFLOW_FLOW_ENABLED: "true"
+      # Local synthetic orders require a valid scan URL. Test overrides it separately.
+      FORGEFLOW_FLOW_SCAN_BASE_URL: "https://forgeflow-dev.invalid"
+      FORGEFLOW_PLATING_MOBILE_ENABLED: "${LOCAL_PLATING_MOBILE_ENABLED:-false}"
+      MINIO_ENABLED: "false"
+      RABBITMQ_ENABLED: "false"
+      TZ: Asia/Shanghai
+      JAVA_TOOL_OPTIONS: "-Xmx768m"
+      FORGEFLOW_WATCH_STATUS_FILE: /run/forgeflow/ready.json
+    # A restart must not reuse a healthy snapshot from a previous JVM.
+    tmpfs:
+      - /run/forgeflow:rw,noexec,nosuid,nodev,size=1m,mode=0700,uid=10001,gid=10001
+    ports:
+      - "127.0.0.1:${LOCAL_API_PORT:?run scripts/local.ps1}:8080"
+    volumes:
+      - runtime:/runtime
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "sh", "/app/backend-ready.sh"]
+      # Slow Docker Desktop boots can exceed five minutes. A success ends the grace period early.
+      start_period: 420s
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        VITE_ENABLE_PLATING_MOBILE: "${LOCAL_PLATING_MOBILE_ENABLED:-false}"
+        VITE_ENABLE_PLATING_MOBILE_HOME: "${LOCAL_PLATING_MOBILE_HOME_ENABLED:-}"
+    ports:
+      # 默认只绑定回环地址；需要手机等局域网设备访问时，用 LOCAL_WEB_BIND=0.0.0.0 显式放开。
+      - "${LOCAL_WEB_BIND:-127.0.0.1}:${LOCAL_WEB_PORT:?run scripts/local.ps1}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mysql:
+  redis:
+  runtime:

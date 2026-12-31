@@ -1,0 +1,59 @@
+package com.forgeflow.mes.order;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.forgeflow.common.exception.ServiceException;
+import com.forgeflow.common.utils.SecurityUtils;
+import com.forgeflow.mes.badge.service.BadgeOrderFlowService;
+import com.forgeflow.mes.order.batch.BatchEvidenceStore;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+/** Private pending-review queue, including inputs with no candidate order. */
+@Service
+public class RecognitionTaskService {
+    private static final ObjectMapper JSON=new ObjectMapper();
+    private final JdbcTemplate jdbc;private final OrderAccess access;private final BatchEvidenceStore store;private final TransactionTemplate tx;
+    public RecognitionTaskService(JdbcTemplate jdbc,OrderAccess access,BatchEvidenceStore store,PlatformTransactionManager manager){this.jdbc=jdbc;this.access=access;this.store=store;this.tx=new TransactionTemplate(manager);}
+    private void permissions(){access.permission("mes:pro:workorder:list");access.permission("mes:order:artwork:read");access.permission("mes:order:artwork:upload");}
+    public Map<String,Object> create(String operationId,MultipartFile file,String sourceSha256,String expectedAnalysisSha256,String scene,String reason,
+            Integer x,Integer y,Integer width,Integer height,String originalMediaSha256,Long frameTimeMs){
+        permissions();String op=BadgeOrderFlowService.normalizeOperation(operationId),kind=RecognitionLoopService.scene(scene);String note=note(reason,false);Map<String,Object> roi=RecognitionLoopService.roi(x,y,width,height);String media=RecognitionLoopService.mediaHash(originalMediaSha256);RecognitionLoopService.validateFrameTime(frameTimeMs);
+        byte[] raw=RecognitionLoopService.bytes(file);ImageCanonicalizer.ImageData image=ImageCanonicalizer.canonicalize(raw);String sha=OrderFields.sha(raw);
+        if(sourceSha256==null||!sourceSha256.matches("[a-fA-F0-9]{64}")||!sha.equalsIgnoreCase(sourceSha256))throw new ServiceException("图片已变化，请重新识别",409);
+        String analysis=OrderFields.sha(roi==null?image.bytes:RecognitionLoopService.crop(image,x,y,width,height));String mime=(raw[0]&255)==137?"image/png":"image/jpeg";
+        if(expectedAnalysisSha256==null||!expectedAnalysisSha256.matches("[a-fA-F0-9]{64}")||!analysis.equalsIgnoreCase(expectedAnalysisSha256))throw new ServiceException("识别区域已变化，请重新核对",409);
+        Long actor=SecurityUtils.getUserId();Map<String,Object> bind=new LinkedHashMap<>();bind.put("sourceSha256",sha);bind.put("analysisSha256",analysis);bind.put("scene",kind);bind.put("reason",note);bind.put("roi",roi);bind.put("originalMediaSha256",media);bind.put("frameTimeMs",frameTimeMs);String requestHash=OrderFields.hash(bind);
+        Map<String,Object> old=findCreate(actor,op,requestHash);if(old!=null)return old;
+        String taskId=UUID.nameUUIDFromBytes(("recognition-task:"+actor+":"+op).getBytes(StandardCharsets.UTF_8)).toString();String storageId=UUID.nameUUIDFromBytes(("recognition-task-file:"+actor+":"+op+":"+requestHash).getBytes(StandardCharsets.UTF_8)).toString();String storage=store.save(storageId,raw,mime);
+        try{return tx.execute(status->{Map<String,Object> existing=findCreate(actor,op,requestHash);if(existing!=null)return existing;
+            List<Long> owners=jdbc.queryForList("SELECT user_id FROM sys_user WHERE user_id=? FOR UPDATE",Long.class,actor);
+            if(owners.size()!=1)throw new ServiceException("当前用户不可用，不能保存待办",403);
+            Integer pending=jdbc.queryForObject("SELECT COUNT(*) FROM badge_recognition_review_task WHERE created_by=? AND status='PENDING'",Integer.class,actor);
+            if(pending!=null&&pending>=500)throw new ServiceException("待审核资料已达上限，请先处理已有任务",429);
+            jdbc.update("INSERT INTO badge_recognition_review_task(task_id,created_by,create_operation_id,request_hash,source_sha256,analysis_sha256,source_storage_key,mime_type,scene,reason,roi_json,original_media_sha256,frame_time_ms,status,version,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',0,NOW())",taskId,actor,op,requestHash,sha,analysis,storage,mime,kind,note,roi==null?null:OrderFields.json(roi),media,frameTimeMs);
+            Map<String,Object> result=findCreate(actor,op,requestHash);if(result==null)throw new ServiceException("待办回执不可用，请重试",503);result.put("replayed",false);return result;
+        });}catch(DuplicateKeyException duplicate){Map<String,Object> result=findCreate(actor,op,requestHash);if(result!=null)return result;throw new ServiceException("待办结果尚未确认，请重试",409);}
+    }
+    public List<Map<String,Object>> list(boolean all){permissions();if(all&&!access.has("badge:progress:report:any"))throw new ServiceException("没有查看跨用户待办的权限",403);List<Map<String,Object>> rows=all?jdbc.queryForList("SELECT * FROM badge_recognition_review_task WHERE status='PENDING' ORDER BY created_at DESC,task_id LIMIT 100"):jdbc.queryForList("SELECT * FROM badge_recognition_review_task WHERE created_by=? AND status='PENDING' ORDER BY created_at DESC,task_id LIMIT 100",SecurityUtils.getUserId());List<Map<String,Object>> out=new ArrayList<>();for(Map<String,Object> row:rows)out.add(present(row,true));return out;}
+    public Map<String,Object> content(String taskId){permissions();Map<String,Object> row=task(taskId,false);authorize(row);byte[] bytes=store.read(String.valueOf(row.get("source_storage_key")));if(!OrderFields.sha(bytes).equals(row.get("source_sha256")))throw new ServiceException("待办图片校验失败",503);Map<String,Object> out=new LinkedHashMap<>();out.put("bytes",bytes);out.put("mimeType",row.get("mime_type"));return out;}
+    public Map<String,Object> resolve(String taskId,Map<String,Object> body){
+        permissions();OrderFields.keys(body,"operationId","expectedVersion","outcome","annotationId","reason");String op=BadgeOrderFlowService.normalizeOperation((String)body.get("operationId"));Object ver=body.get("expectedVersion");if(!(ver instanceof Number)||((Number)ver).longValue()<0)throw new ServiceException("待办版本无效",400);long expected=((Number)ver).longValue();String outcome=String.valueOf(body.get("outcome"));if(!Arrays.asList("REVIEWED","DISMISSED").contains(outcome))throw new ServiceException("请选择审核结果",400);String reason=note((String)body.get("reason"),"DISMISSED".equals(outcome));Object anno=body.get("annotationId");Long annotation=anno instanceof Number?((Number)anno).longValue():null;if("REVIEWED".equals(outcome)&&(annotation==null||annotation<=0))throw new ServiceException("请先提交对应或不对应的审核",400);if("DISMISSED".equals(outcome)&&annotation!=null)throw new ServiceException("忽略任务不能绑定图稿审核",400);
+        Long actor=SecurityUtils.getUserId();Map<String,Object> bind=new LinkedHashMap<>();bind.put("taskId",taskId);bind.put("expectedVersion",expected);bind.put("outcome",outcome);bind.put("annotationId",annotation);bind.put("reason",reason);String hash=OrderFields.hash(bind);
+        try{return tx.execute(status->{Map<String,Object> row=task(taskId,true);authorize(row);if(op.equals(row.get("resolution_operation_id"))){if(!actor.equals(((Number)row.get("resolution_by")).longValue())||!hash.equals(row.get("resolution_request_hash")))throw new ServiceException("操作编号已用于其他内容",409);Map<String,Object> result=present(row,true);result.put("createOperationId",result.get("operationId"));result.put("operationId",op);return result;}if(!"PENDING".equals(row.get("status"))||((Number)row.get("version")).longValue()!=expected)throw new ServiceException("待办状态已变化，请刷新",409);
+            if(annotation!=null){List<Map<String,Object>> ar=jdbc.queryForList("SELECT a.workorder_id,a.source_sha256,a.review_status,a.rationale,a.actor_user_id FROM badge_visual_annotation a WHERE a.annotation_id=? AND NOT EXISTS (SELECT 1 FROM badge_visual_annotation newer WHERE newer.case_key=a.case_key AND newer.annotation_id>a.annotation_id)",annotation);if(ar.size()!=1)throw new ServiceException("审核记录不存在或已被后续审核取代",404);Map<String,Object> a=ar.get(0);access.read(((Number)a.get("workorder_id")).longValue());if(!(a.get("actor_user_id") instanceof Number)||((Number)a.get("actor_user_id")).longValue()!=actor||!row.get("source_sha256").equals(a.get("source_sha256"))||!Arrays.asList("CONFIRMED","REJECTED","REGION_CONFIRMED","REGION_REJECTED").contains(a.get("review_status")))throw new ServiceException("审核记录与待办或当前审核人不一致",409);try{if(!String.valueOf(row.get("analysis_sha256")).equals(JSON.readTree(String.valueOf(a.get("rationale"))).path("analysisSha256").asText()))throw new ServiceException("审核区域与待办不一致",409);}catch(IOException bad){throw new ServiceException("审核记录不可用",503);}}
+            jdbc.update("UPDATE badge_recognition_review_task SET status='RESOLVED',version=version+1,resolution_operation_id=?,resolution_request_hash=?,resolution_by=?,resolution_outcome=?,resolution_annotation_id=?,resolution_reason=?,resolved_at=NOW() WHERE task_id=? AND version=? AND status='PENDING'",op,hash,actor,outcome,annotation,reason,taskId,expected);Map<String,Object> result=present(task(taskId,false),false);result.put("createOperationId",result.get("operationId"));result.put("operationId",op);return result;
+        });}catch(DuplicateKeyException conflict){throw new ServiceException("审核操作编号已用于其他任务",409);}
+    }
+    private Map<String,Object> findCreate(Long actor,String op,String expected){List<Map<String,Object>> rows=jdbc.queryForList("SELECT * FROM badge_recognition_review_task WHERE created_by=? AND create_operation_id=?",actor,op);if(rows.isEmpty())return null;Map<String,Object> row=rows.get(0);if(!expected.equals(row.get("request_hash")))throw new ServiceException("待办操作编号已用于不同内容",409);return present(row,true);}
+    private Map<String,Object> task(String id,boolean lock){if(id==null||!id.matches("[0-9a-fA-F-]{36}"))throw new ServiceException("待办编号无效",400);List<Map<String,Object>> rows=jdbc.queryForList("SELECT * FROM badge_recognition_review_task WHERE task_id=?"+(lock?" FOR UPDATE":""),id);if(rows.isEmpty())throw new ServiceException("待办不存在",404);return rows.get(0);}
+    private void authorize(Map<String,Object> row){if(((Number)row.get("created_by")).longValue()!=SecurityUtils.getUserId()&&!access.has("badge:progress:report:any"))throw new ServiceException("无权访问此待办",403);}
+    private Map<String,Object> present(Map<String,Object> row,boolean replay){Map<String,Object> out=new LinkedHashMap<>();out.put("taskId",row.get("task_id"));out.put("operationId",row.get("create_operation_id"));out.put("sourceSha256",row.get("source_sha256"));out.put("analysisSha256",row.get("analysis_sha256"));out.put("mimeType",row.get("mime_type"));out.put("scene",row.get("scene"));out.put("reason",row.get("reason"));out.put("originalMediaSha256",row.get("original_media_sha256"));out.put("originalMediaVerified",false);out.put("frameTimeMs",row.get("frame_time_ms"));out.put("frameTimeVerified",false);out.put("createdBy",row.get("created_by"));out.put("createdAt",row.get("created_at"));out.put("status",row.get("status"));out.put("version",row.get("version"));try{out.put("roi",row.get("roi_json")==null?null:JSON.readValue(String.valueOf(row.get("roi_json")),Map.class));}catch(IOException bad){throw new ServiceException("待办裁剪记录不可用",503);}out.put("manualConfirmation",true);out.put("progressApplied",false);out.put("replayed",replay);return out;}
+    private static String note(String value,boolean required){String s=value==null?"":value.trim();if((required&&s.isEmpty())||s.length()>500||s.chars().anyMatch(c->c<32&&c!='\n'&&c!='\r'&&c!='\t'))throw new ServiceException("请填写有效说明，最多500字",400);return s;}
+}

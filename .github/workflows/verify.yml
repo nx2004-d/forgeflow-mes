@@ -1,0 +1,140 @@
+name: Verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      jdbc:
+        description: Run the isolated MySQL JDBC reactor
+        type: boolean
+        default: false
+      flow_acceptance:
+        description: Run the isolated end-to-end flow acceptance cases
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}-${{ inputs.jdbc && 'jdbc' || 'no-jdbc' }}-${{ inputs.flow_acceptance && 'flow' || 'no-flow' }}
+  cancel-in-progress: true
+
+jobs:
+  clean-install:
+    name: Clean install
+    if: ${{ !inputs.jdbc && !inputs.flow_acceptance }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check tracked files
+        run: python scripts/check-source.py
+      - name: Check HTTP coverage, migration comparison and retired entry points
+        run: python -m unittest scripts.business_regressions.test_ci scripts.test_migration_diff
+      - name: Check local backend readiness and failure handling
+        run: python -m unittest scripts.test_backend_ready
+      - name: Build and start isolated test environment
+        shell: pwsh
+        run: ./scripts/local.ps1 start -Environment test
+      - name: Check the dashboard API and administrator login
+        shell: pwsh
+        run: ./scripts/local.ps1 smoke -Environment test
+      - name: Install and verify the synthetic test dataset
+        shell: pwsh
+        run: |
+          ./scripts/seed-samples.ps1 -Environment test
+          ./scripts/seed-samples.ps1 -Environment test -VerifyOnly
+      - name: Start a separate environment for business regressions
+        shell: pwsh
+        run: |
+          ./scripts/local.ps1 stop -Environment test
+          ./scripts/local.ps1 start -Environment test -TestProjectSuffix business
+      - name: Run business regressions including access
+        run: python -m scripts.business_regressions --project-suffix business --plan ci
+      - name: Show failed service state
+        if: failure()
+        shell: pwsh
+        run: ./scripts/local.ps1 status -Environment test
+      - name: Show database bootstrap logs
+        if: failure()
+        run: |
+          for container in forgeflow-collab-test-db-init-1 forgeflow-collab-test-business-db-init-1; do
+            if docker container inspect "$container" >/dev/null 2>&1; then
+              docker logs --tail 100 "$container"
+            fi
+          done
+
+  frontend-clients:
+    name: Frontend clients
+    if: ${{ !inputs.jdbc && !inputs.flow_acceptance }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Test the manager board
+        run: python -m unittest scripts.business_regressions.test_manager_board
+      - name: Check standalone gateway
+        run: node --test infra/windows/lan-server/server.test.cjs
+      - name: Test and build Vue 3 web
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build:prod
+      - name: Test and build miniapp clients
+        working-directory: miniapp
+        run: |
+          npm install --global pnpm@9.15.9
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build:h5
+          pnpm build:mp-weixin
+
+  jdbc:
+    name: Isolated JDBC reactor
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.jdbc }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Verify the reactor against a fresh local MySQL database
+        run: bash scripts/ci-jdbc.sh
+
+  flow-acceptance:
+    name: Isolated flow acceptance
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.flow_acceptance }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check HTTP coverage, migration comparison and retired entry points
+        run: python -m unittest scripts.business_regressions.test_ci scripts.test_migration_diff
+      - name: Start the dedicated test environment
+        shell: pwsh
+        run: ./scripts/local.ps1 start -Environment test -TestProjectSuffix takeover1223 -TestPortOffset 1100
+      - name: Install the import and browser test dependencies
+        run: |
+          python -m pip install -r scripts/order_import/requirements.txt playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Verify all HTTP groups including access and synthetic flows
+        run: python scripts/ci-flow-acceptance.py

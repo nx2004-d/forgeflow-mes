@@ -1,0 +1,5 @@
+services:
+  backend:
+    environment:
+      FORGEFLOW_FLOW_ENABLED: "true"
+      FORGEFLOW_FLOW_SCAN_BASE_URL: https://forgeflow-test.invalid

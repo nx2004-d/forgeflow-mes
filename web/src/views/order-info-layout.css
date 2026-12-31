@@ -1,0 +1,47 @@
+@media screen {
+  .detail-page .order-info-layout { container-type: inline-size; }
+  .detail-page .order-info-layout .core-card { padding: 14px 18px; margin-bottom: 10px; }
+  .detail-page .order-info-layout .core-card h2 { margin: 0 0 10px; font-size: 15px; }
+  .detail-page .order-info-layout .core-card > p.muted { margin: -3px 0 10px; font-size: 12px; line-height: 1.5; }
+  .detail-page .order-info-layout .core-form-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px 14px; margin-bottom: 10px; }
+  .detail-page .order-info-layout .core-form-grid .el-form-item { margin: 0; }
+  .detail-page .order-info-layout .core-form-grid .el-form-item__label { font-size: 12px; line-height: 16px; height: auto; margin: 0 0 4px; padding: 0; }
+  .detail-page .order-info-layout .el-input__inner { font-variant-numeric: tabular-nums; }
+  /* Match the production sheet palette without changing the information grid. */
+  .detail-page .order-info-layout .core-card { border-color: #dce7e2; border-radius: 14px; box-shadow: none; color: #203c34; }
+  .detail-page .order-info-layout .core-card h2 { color: #174d40; font-weight: 700; }
+  .detail-page .order-info-layout .core-form-grid .el-form-item__label { color: #425c50; font-weight: 600; }
+  .detail-page .order-info-layout .el-input__wrapper,
+  .detail-page .order-info-layout .el-textarea__inner { background: #fff; border-radius: 6px; box-shadow: 0 0 0 1px #cad9d0 inset; color: #203c34; }
+  .detail-page .order-info-layout .el-input__wrapper:hover,
+  .detail-page .order-info-layout .el-textarea__inner:hover { box-shadow: 0 0 0 1px #a4bdb0 inset; }
+  .detail-page .order-info-layout .el-input__wrapper.is-focus,
+  .detail-page .order-info-layout .el-textarea__inner:focus { box-shadow: 0 0 0 2px #50836c inset; }
+  .detail-page .order-info-layout .el-input__inner { color: #203c34; }
+  .detail-page .order-info-layout .el-input.is-disabled .el-input__wrapper,
+  .detail-page .order-info-layout .el-textarea.is-disabled .el-textarea__inner { background: #f5f8f6; box-shadow: 0 0 0 1px #dce7e1 inset; }
+  .detail-page .order-info-layout .el-input.is-disabled .el-input__inner,
+  .detail-page .order-info-layout .el-textarea.is-disabled .el-textarea__inner { -webkit-text-fill-color: #70857b; color: #70857b; }
+  .detail-page .order-info-layout .core-card > p.muted { color: #607b70; }
+
+  .detail-page .order-info-layout .core-form-grid.business-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .detail-page .order-info-layout .business-grid > .el-form-item { grid-column: span 2; }
+  .detail-page .order-info-layout .business-grid > :is(.long-remark,.long-progress) { grid-column: span 3; }
+  .detail-page .order-info-layout .business-grid .el-textarea__inner {
+    box-sizing: border-box; width: 100%; height: 108px; min-height: 108px; max-height: 108px;
+    padding: 8px 10px; line-height: 20px; resize: none; overflow-y: auto;
+    white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-gutter: stable;
+  }
+  .detail-page .order-info-layout .core-card > .toolbar { margin: 0; }
+  @container (max-width: 760px) {
+    .detail-page .order-info-layout .core-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @container (max-width: 420px) {
+    .detail-page .order-info-layout .core-card { padding: 12px; }
+    .detail-page .order-info-layout .core-form-grid { gap: 8px 10px; }
+    .detail-page .order-info-layout .business-grid > .el-form-item { grid-column: span 3; }
+    .detail-page .order-info-layout .business-grid > :is(.long-remark,.long-progress) { grid-column: 1 / -1; }
+    .detail-page .order-info-layout .business-grid .el-form-item:has([aria-label="进度日期"]),
+    .detail-page .order-info-layout .el-form-item:has([aria-label="付款交易号"]) { grid-column: 1 / -1; }
+  }
+}

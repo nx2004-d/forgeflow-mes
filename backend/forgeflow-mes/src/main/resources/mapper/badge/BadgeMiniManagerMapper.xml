@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.forgeflow.mes.badge.mapper.BadgeMiniManagerMapper">
+
+    <!-- One filtered, unpaged definition of production state for the list and its counters. -->
+    <sql id="boardOrders">
+        select w.workorder_id as workorderId, w.workorder_code as orderNo, w.workorder_name as orderTitle,
+               w.client_name as customerName, w.status, f.flow_status as flowStatus, f.current_stage_id as currentStageId,
+               case when w.quantity_specified=1 or
+                         (f.flow_id is null and w.quantity_specified is null and w.quantity>0) then w.quantity end as quantity,
+               w.quantity_produced as quantityProduced, coalesce(nullif(trim(w.unit_name),''),w.unit_of_measure) as unitName,
+               date_format(w.request_date,'%Y-%m-%d') as dueDate,
+               coalesce(f.updated_at,w.update_time,w.create_time) as lastUpdated,
+               case when w.status='CANCELED' or f.flow_status='CANCELED' then 'CANCELED'
+                    when w.status='FINISHED' or f.flow_status in ('SHIPPED','CLOSED') then 'FINISHED'
+                    when f.flow_id is not null and (
+                        f.flow_status in ('SAMPLE_HOLD','WAIT_CLOSE')
+                        or exists (select 1 from badge_order_stage s where s.flow_id=f.flow_id and s.seq_no>0
+                            and s.workshop_code_snapshot &lt;&gt; 'FORGEFLOW-N001'
+                            and (s.received_at is not null or s.stage_status in ('IN_PROGRESS','DONE','REWORK_HOLD')))
+                        or exists (select 1 from badge_order_flow_event e where e.flow_id=f.flow_id
+                            and e.event_type in ('RECEIVED_STARTED','LOT_CLAIM','LOT_RECEIVE','LOT_REPORT','LOT_CHECK',
+                                                 'LOT_SEND','REWORK_APPROVED','REWORK_RESET'))
+                    ) then 'IN_PROGRESS'
+                    when f.flow_id is null and (
+                        exists (select 1 from pro_feedback p where p.workorder_id=w.workorder_id)
+                        or exists (select 1 from pro_card c join pro_card_process p on p.card_id=c.card_id
+                                   where c.workorder_id=w.workorder_id and (p.input_time is not null or p.output_time is not null))
+                    ) then 'IN_PROGRESS'
+                    when w.status='CONFIRMED' then 'PENDING' else w.status end as productionStatus,
+               case when f.flow_id is null then exists (
+                        select 1 from pro_feedback p where p.workorder_id=w.workorder_id and p.status='REWORK')
+                    else exists (select 1 from badge_order_flow_event e where e.flow_id=f.flow_id
+                                 and e.event_type in ('REWORK_APPROVED','REWORK_RESET','LOT_REPAIR','LOT_RESTART'))
+                         or exists (select 1 from mes_route_request r where r.workorder_id=w.workorder_id
+                                    and r.kind='REWORK' and r.status in ('PENDING','APPROVED'))
+                         or exists (select 1 from mes_partial_rework_batch b where b.root_order_id=w.workorder_id
+                                    and b.parent_order_id is not null)
+                         or exists (select 1 from badge_order_stage s where s.flow_id=f.flow_id
+                                    and s.seq_no>0 and s.stage_status='REWORK_HOLD')
+                    end as reworkOccurred,
+               case when w.status='CONFIRMED' and coalesce(f.flow_status,'') not in ('SHIPPED','CLOSED','CANCELED')
+                         and w.request_date is not null and date(w.request_date) &lt; #{params.factoryDate}
+                    then 1 else 0 end as overdue
+        from (
+            select workorder_id, workorder_code, workorder_name, client_name, status, quantity_specified, quantity,
+                   quantity_produced, unit_name, unit_of_measure, request_date, update_time, create_time
+            from pro_workorder
+            <include refid="com.forgeflow.mes.pro.mapper.ProWorkorderMapper.workorderFilters"/>
+        ) w
+        left join badge_order_flow f on f.workorder_id=w.workorder_id
+        <if test="params.excludeStatus != null and params.excludeStatus == 'CANCELED'">
+            where coalesce(f.flow_status,'') &lt;&gt; 'CANCELED'
+        </if>
+    </sql>
+
+    <select id="selectBoardOrders" resultType="com.forgeflow.mes.badge.domain.BadgeOrderProgressBoard$OrderRow">
+        <include refid="boardOrders"/>
+        order by w.create_time desc, w.workorder_id desc
+    </select>
+
+    <select id="selectOrderSummary" resultType="com.forgeflow.mes.badge.domain.BadgeMiniManagerSummary">
+        select count(*) as totalOrders,
+               coalesce(sum(case when productionStatus='PENDING' then 1 else 0 end),0) as pendingOrders,
+               coalesce(sum(case when productionStatus='IN_PROGRESS' then 1 else 0 end),0) as inProgressOrders,
+               coalesce(sum(case when productionStatus='FINISHED' then 1 else 0 end),0) as finishedOrders,
+               coalesce(sum(reworkOccurred),0) as reworkOrders,
+               coalesce(sum(overdue),0) as overdueOrders
+        from (<include refid="boardOrders"/>) board
+    </select>
+
+    <!-- A stage can have both a report and an inspection. Prefer the report, never add the two.
+         Only use actual piece counts for this attempt. A missing count stays null. -->
+    <select id="selectStageProgress" resultType="com.forgeflow.mes.badge.domain.BadgeOrderProgressBoard$DepartmentProgress">
+        select s.workorder_id as workorderId, s.stage_id as stageId, s.seq_no as seqNo,
+               s.workshop_id as departmentId, s.workshop_code_snapshot as departmentCode,
+               s.workshop_name_snapshot as departmentName, s.stage_status as status,
+               s.received_at as startedAt, s.completed_at as completedAt, s.updated_at as lastUpdated,
+               coalesce(
+                   (select sum(m.quantity) from mes_route_movement m
+                    where m.workorder_id=s.workorder_id and m.stage_id=s.stage_id and m.attempt_no=s.attempt_no
+                      and m.phase=x.phase and m.sample_round=x.sample_round and m.action='REPORT'),
+                   (select sum(b.actual_quantity) from mes_packaging_qc_batch b
+                    where b.stage_id=s.stage_id and b.attempt_no=s.attempt_no and b.source_batch_id is null),
+                   (select sum(b.actual_quantity) from mes_stamping_batch b
+                    where b.stage_id=s.stage_id and b.attempt_no=s.attempt_no),
+                   (select sum(m.quantity) from mes_print_production_movement m
+                    where m.stage_id=s.stage_id and m.attempt_no=s.attempt_no),
+                   r.got, r.passed, r.samples, proof.shipped_quantity,
+                   (select sum(q.quantity) from mes_quality_check q
+                    where q.stage_id=s.stage_id and q.attempt_no=s.attempt_no and q.round_no=1 and q.origin='LOT')
+               ) as quantityReported,
+               coalesce(r.passed, r.samples, proof.shipped_quantity,
+                   (select sum(q.quantity-q.rejected) from mes_quality_check q
+                    where q.stage_id=s.stage_id and q.attempt_no=s.attempt_no and q.origin='LOT')
+               ) as quantityCompleted
+        from badge_order_stage s
+        left join mes_order_execution x on x.workorder_id=s.workorder_id
+        left join mes_route_receipt r on r.stage_id=s.stage_id and r.attempt_no=s.attempt_no
+        left join mes_shipping_dispatch d on d.workorder_id=s.workorder_id and d.stage_id=s.stage_id and d.attempt_no=s.attempt_no
+        left join mes_shipping_proof proof on proof.workorder_id=d.workorder_id
+        where s.seq_no>0 and s.workorder_id in
+        <foreach collection="orderIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        order by s.workorder_id,s.seq_no,s.stage_id
+    </select>
+
+</mapper>

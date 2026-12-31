@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.forgeflow.mes.badge.mapper.BadgeMiniAuthMapper">
+
+    <resultMap id="BadgeMiniBindingResult" type="BadgeMiniBinding">
+        <id property="bindingId" column="binding_id" />
+        <result property="userId" column="user_id" />
+        <result property="openId" column="open_id" />
+        <result property="unionId" column="union_id" />
+        <result property="status" column="status" />
+        <result property="bindTime" column="bind_time" />
+        <result property="lastLoginTime" column="last_login_time" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <resultMap id="BadgeMiniBindCodeResult" type="BadgeMiniBindCode">
+        <id property="codeId" column="code_id" />
+        <result property="userId" column="user_id" />
+        <result property="codeHash" column="code_hash" />
+        <result property="status" column="status" />
+        <result property="expireTime" column="expire_time" />
+        <result property="usedTime" column="used_time" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <sql id="selectBindingVo">
+        select binding_id, user_id, open_id, union_id, status, bind_time,
+               last_login_time, create_by, create_time, update_by, update_time
+        from badge_mini_binding
+    </sql>
+
+    <select id="selectBindingByOpenId" parameterType="String" resultMap="BadgeMiniBindingResult">
+        <include refid="selectBindingVo" />
+        where open_id = #{openId}
+        limit 1
+    </select>
+
+    <select id="selectBindingByUserId" parameterType="Long" resultMap="BadgeMiniBindingResult">
+        <include refid="selectBindingVo" />
+        where user_id = #{userId}
+        limit 1
+    </select>
+
+    <insert id="insertBinding" parameterType="BadgeMiniBinding" useGeneratedKeys="true" keyProperty="bindingId">
+        insert into badge_mini_binding
+            (user_id, open_id, union_id, status, bind_time, last_login_time,
+             create_by, create_time, update_by, update_time)
+        values
+            (#{userId}, #{openId}, #{unionId}, #{status}, #{bindTime}, #{lastLoginTime},
+             #{createBy}, #{createTime}, #{updateBy}, #{updateTime})
+    </insert>
+
+    <update id="updateLastLogin">
+        update badge_mini_binding
+        set last_login_time = #{lastLoginTime},
+            update_time = #{lastLoginTime}
+        where binding_id = #{bindingId}
+    </update>
+
+    <delete id="deleteBindingByUserId" parameterType="Long">
+        delete from badge_mini_binding where user_id = #{userId}
+    </delete>
+
+    <delete id="deleteBindingByUserIds">
+        delete from badge_mini_binding where user_id in
+        <foreach collection="array" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+    <select id="selectBindCodeByHash" parameterType="String" resultMap="BadgeMiniBindCodeResult">
+        select code_id, user_id, code_hash, status, expire_time, used_time, create_by, create_time
+        from badge_mini_bind_code
+        where code_hash = #{codeHash}
+        limit 1
+        for update
+    </select>
+
+    <insert id="insertBindCode" parameterType="BadgeMiniBindCode" useGeneratedKeys="true" keyProperty="codeId">
+        insert into badge_mini_bind_code
+            (user_id, code_hash, status, expire_time, used_time, create_by, create_time)
+        values
+            (#{userId}, #{codeHash}, #{status}, #{expireTime}, #{usedTime}, #{createBy}, #{createTime})
+    </insert>
+
+    <update id="invalidateCodesByUserId" parameterType="Long">
+        update badge_mini_bind_code
+        set status = '2'
+        where user_id = #{userId} and status = '0'
+    </update>
+
+    <update id="invalidateCodesByUserIds">
+        update badge_mini_bind_code
+        set status = '2'
+        where status = '0' and user_id in
+        <foreach collection="array" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </update>
+
+    <update id="markCodeUsed">
+        update badge_mini_bind_code
+        set status = '1', used_time = #{usedTime}
+        where code_id = #{codeId} and status = '0'
+    </update>
+
+</mapper>

@@ -1,0 +1,151 @@
+.plating-workspace { min-height:calc(100dvh - 58px); color:#18352c; }
+.plating-page { max-width:730px; padding:15px 12px calc(96px + env(safe-area-inset-bottom,0px)); margin:0 auto; container:plating-page / inline-size; }
+.plating-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 2px 12px; }
+.plating-heading h1 { margin:0; color:#173c32; font-size:clamp(23px,6vw,30px); letter-spacing:-.04em; line-height:1.25; }
+.plating-stage-pill { flex:none; padding:6px 10px; border-radius:999px; background:#e6f1e8; color:#16543c; font-size:13px; font-weight:700; }
+.plating-stage-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-bottom:9px; padding:4px; border:1px solid #d9e4dc; border-radius:12px; background:#eef3ef; }
+.plating-stage-switch button,.plating-lanes button { min-height:42px; border:0; border-radius:9px; background:transparent; color:#53695c; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.plating-stage-switch button[aria-pressed=true] { background:#fff; color:#14523d; box-shadow:0 1px 3px #173b2d1c; }
+.plating-lanes { display:flex; gap:4px; overflow-x:auto; margin:0 -2px 10px; padding:1px 2px 5px; scrollbar-width:thin; }
+.plating-lanes button { flex:none; min-height:43px; padding:5px 11px; border:1px solid #d9e4dc; background:#fff; white-space:nowrap; font-size:13px; }
+.plating-lanes button.active { border-color:#317353; background:#e4f0e8; color:#144b37; }
+.plating-quick-lanes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:0 0 6px; padding:0; overflow:visible; }
+.plating-quick-lanes button { min-width:0; min-height:48px; padding-inline:5px; font-size:14px; }
+.plating-quick-lanes button:only-child { grid-column:1/-1; }
+.plating-quick-lanes button.active { border-color:#16543c; background:#16543c; color:#fff; }
+.plating-more { margin-bottom:8px; }
+.plating-more > summary,.plating-form-options > summary,.plating-scan-color > summary {
+  display:list-item; min-height:44px; padding-block:12px 8px; color:#415f50; font-size:13px; font-weight:650; cursor:pointer;
+}
+.plating-more .plating-lanes { flex-wrap:wrap; margin-bottom:0; padding-bottom:1px; }
+.plating-scanner { display:grid; gap:7px; margin-bottom:11px; padding:10px; border:1px solid #d1ddd4; border-inline-start:3px solid #317353; border-radius:10px; background:#fff; }
+.plating-scan-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; }
+.plating-scan-form label,.plating-scan-color label { min-width:0; }
+.plating-scanner input:not([type=file]) {
+  display:block; width:100%; min-width:0; min-height:44px; padding:8px 10px; border:1px solid #d1ddd4;
+  border-radius:8px; background:#fbfcfa; color:inherit; font:inherit; font-size:16px;
+}
+.plating-scan-actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px; }
+.plating-scan-actions button { padding-inline:8px; }
+.plating-scan-color { flex:1; min-width:5.1rem; }
+.plating-scan-color[open] { flex-basis:100%; }
+.plating-scan-color summary { padding-inline:4px; font-size:12px; }
+.plating-match { display:grid; gap:7px; padding-top:8px; border-top:1px solid #dce5de; }
+.plating-match :is(.plating-primary,.plating-secondary) { justify-self:start; }
+.plating-identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px; margin:0; }
+.plating-identity div { min-width:0; }
+.plating-identity dt,.plating-supplier-balance dt { color:#52695b; font-size:11px; }
+.plating-identity dd,.plating-supplier-balance dd { margin:0; font-size:13px; font-weight:750; line-height:1.5; overflow-wrap:anywhere; }
+.plating-identity small { color:#52695b; font-size:11px; font-weight:500; }
+.plating-supplier-balances,.plating-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.plating-supplier-balances { margin-bottom:9px; }
+.plating-supplier-balance { display:grid; min-width:0; gap:4px; padding:6px 8px; border:1px solid #dae7de; border-radius:9px; background:#ecf3ee; }
+.plating-supplier-balance strong { min-width:0; font-size:13px; overflow-wrap:anywhere; }
+.plating-supplier-balance dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) minmax(55px,1.25fr); gap:3px; margin:0; }
+.plating-supplier-balance dd { font-size:15px; font-variant-numeric:tabular-nums; }
+.plating-search-row { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+.plating-search { flex:1; min-width:0; }
+.plating-search input { width:100%; min-height:44px; padding:8px 12px; border:1px solid #d1ddd4; border-radius:10px; background:#fff; color:inherit; font:inherit; font-size:15px; }
+.plating-total { color:#65776c; font-size:12px; white-space:nowrap; }
+.plating-list { align-items:start; list-style:none; padding:0; margin:0; }
+.plating-list.plating-focused { grid-template-columns:minmax(0,1fr); max-width:550px; }
+.plating-focused .plating-card-head small { font-size:13px; line-height:1.6; }
+.plating-focused .plating-card-actions button { min-height:44px; font-size:14px; }
+.plating-card { min-width:0; padding:8px; border:1px solid #dce5de; border-radius:10px; background:#fff; box-shadow:0 1px 3px #15392a0a; overflow-wrap:anywhere; }
+.plating-card-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:3px 6px; min-width:0; margin-bottom:4px; }
+.plating-card-head > div { display:grid; min-width:0; gap:2px; }
+.plating-card-head strong { font-size:14px; }
+.plating-card-head small { color:#718176; font-size:11px; }
+.plating-order-id { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; min-width:0; }
+.plating-order-id strong { color:#193f32; font-size:15px; overflow-wrap:anywhere; }
+.plating-order-id small { color:#6a7a70; font-size:11px; }
+.plating-summary,.plating-date,.plating-next,.plating-requirement,.plating-help { margin:5px 0 0; color:#53695c; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.plating-summary span { margin-inline-start:7px; color:#344f43; }
+.plating-requirement { display:flex; flex-wrap:wrap; gap:2px 5px; padding:5px 6px; border-radius:7px; background:#f4f7f4; white-space:pre-wrap; }
+.plating-requirement b { flex:none; color:#3e5e4d; }
+.plating-next { color:#66776c; }
+.plating-badge { flex:none; max-width:100%; padding:3px 6px; border-radius:999px; background:#edf4ee; color:#285c44; font-size:11px; font-weight:700; text-align:center; overflow-wrap:anywhere; }
+.plating-badge.overdue { background:#fff0e8; color:#9b432c; }
+.plating-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px 5px; margin-top:5px; padding:5px 6px; border-radius:7px; background:#f4f7f4; color:#566a5d; font-size:11px; line-height:1.35; }
+.plating-metrics b { color:#193e31; font-variant-numeric:tabular-nums; }
+.plating-line { display:grid; gap:3px; padding:5px 0; border-top:1px solid #edf1ed; }
+.plating-line p { margin:0; color:#576c60; font-size:12px; }
+.plating-line p.plating-notice { padding:7px 8px; color:#8b3c28; }
+.plating-return-replate { margin-top:5px; }
+.plating-line .plating-secondary,.plating-line .plating-primary { justify-self:start; }
+.plating-card-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:4px; margin-top:6px; }
+.plating-primary,.plating-secondary { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:7px 12px; border:1px solid transparent; border-radius:9px; font:inherit; font-size:13px; font-weight:700; line-height:1.35; cursor:pointer; }
+.plating-primary { background:#16543c; color:#fff; }
+.plating-primary:hover:not(:disabled) { background:#104632; }
+.plating-secondary { border-color:#d4e0d6; background:#fff; color:#1d5b42; }
+.plating-card :is(.plating-primary,.plating-secondary) { max-width:100%; padding:5px 7px; font-size:12px; text-align:center; }
+.plating-primary:disabled,.plating-secondary:disabled { opacity:.55; cursor:default; }
+.plating-primary.full { width:100%; margin-top:8px; }
+.plating-link { min-height:42px; border:0; padding:4px 7px; background:transparent; color:#155d42; font:inherit; font-size:12px; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.plating-select { display:flex; align-items:center; gap:7px; min-height:42px; color:#4e6659; font-size:12px; cursor:pointer; }
+.plating-select input,.plating-check input { width:18px; height:18px; margin:0; accent-color:#16543c; }
+.plating-inline-lines { margin-top:5px; border-top:1px solid #e9efea; }
+.plating-inline-lines summary { min-height:42px; padding:12px 0 7px; color:#1b5a41; font-size:12px; font-weight:650; cursor:pointer; }
+.plating-inline-lines ul { display:grid; gap:6px; margin:0; padding:0 0 3px; list-style:none; }
+.plating-inline-lines li { display:grid; gap:2px; padding:6px 8px; border-radius:8px; background:#f6f8f6; color:#53695c; font-size:11px; }
+.plating-empty { margin:8px 0; padding:24px 12px; border:1px dashed #d1ded4; border-radius:11px; color:#697a70; font-size:13px; text-align:center; }
+.plating-notice { margin:8px 0; padding:10px 12px; border-radius:9px; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.plating-notice.success { background:#e8f4e9; color:#1b5c40; }
+.plating-notice.error { background:#fff0e9; color:#8b3c28; }
+.plating-notice button { min-height:36px; border:0; background:transparent; color:inherit; text-decoration:underline; cursor:pointer; }
+.plating-recovery { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+.plating-pagination { display:flex; align-items:center; justify-content:center; gap:14px; padding:12px 0; color:#65776c; font-size:12px; }
+.plating-pagination button { min-height:42px; padding:5px 12px; border:1px solid #d5e0d7; border-radius:8px; background:#fff; color:#1c5a41; font:inherit; }
+.plating-pagination button:disabled { opacity:.5; }
+.plating-footer { position:fixed; z-index:5; inset:auto 0 0; display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:730px; margin:0 auto; padding:8px 13px calc(8px + env(safe-area-inset-bottom,0px)); border-top:1px solid #dce5de; background:#fbfcfa; color:#53695c; font-size:13px; }
+.plating-form { display:grid; gap:9px; max-height:min(68dvh,680px); overflow:auto; padding:1px 2px 4px; }
+.plating-form > label,.plating-form-line > label,.plating-form-options > label { display:grid; gap:4px; color:#465e51; font-size:12px; font-weight:650; }
+.plating-form > p { margin:3px 0; color:#52695b; }
+.plating-form :is(input:not([type=checkbox]),select,textarea) { width:100%; min-width:0; min-height:43px; padding:8px 9px; border:1px solid #d1ded4; border-radius:8px; background:#fff; color:#18352c; font:inherit; font-size:15px; }
+.plating-form textarea { resize:vertical; }
+.plating-form-line { display:grid; gap:6px; padding:9px; border:1px solid #e0e8e1; border-radius:10px; background:#f9fbf9; }
+.plating-form-line > strong { color:#244a39; font-size:13px; }
+.plating-form-line > span { color:#5e7165; font-size:11px; line-height:1.45; }
+.plating-form-line small { color:#718176; font-weight:400; }
+.plating-form-line ul { display:grid; gap:5px; margin:0; padding-inline-start:18px; color:#53695c; font-size:12px; }
+.plating-form .plating-help { margin:0; font-size:11px; }
+.plating-quantity-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.plating-quantity-grid label { display:grid; gap:4px; color:#465e51; font-size:11px; }
+.plating-check { display:flex!important; align-items:center; gap:8px!important; min-height:42px; }
+.plating-detail { display:grid; gap:9px; max-height:68dvh; overflow:auto; color:#52695b; font-size:12px; }
+.plating-detail > header { display:grid; gap:4px; padding:9px; border-radius:9px; background:#f4f7f4; }
+.plating-detail > header strong { color:#234936; font-size:14px; }
+.plating-detail > header span { color:#66786c; }
+.plating-proof-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.plating-proof-grid figure { min-width:0; margin:0; }
+.plating-proof-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; background:#e9eee9; }
+.plating-proof-grid figcaption { padding-top:3px; color:#687a6d; font-size:10px; overflow-wrap:anywhere; }
+.plating-events { display:grid; gap:4px; padding:9px; border:1px solid #e1e9e2; border-radius:9px; }
+.plating-events p { margin:0; line-height:1.5; }
+.plating-artwork { display:grid; place-items:center; min-height:150px; }
+.plating-artwork img { display:block; max-width:100%; max-height:70dvh; object-fit:contain; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@container plating-page (min-width:460px) {
+  .plating-supplier-balances,.plating-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (min-width:560px) {
+  .plating-page { padding-inline:22px; }
+  .plating-lanes { flex-wrap:wrap; }
+}
+
+.plating-reminder-count { display:inline-block; min-width:1.55em; margin-inline-start:4px; padding:1px 5px; border-radius:1em; background:#f7e6b8; color:#553a00; font-size:12px; text-align:center; }
+.plating-batch-id { margin:4px 0 0; color:#3e5b4d; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+.plating-record { min-width:0; padding:0 8px; border:1px solid #e0e8e1; border-radius:8px; background:#fff; }
+.plating-record > summary { min-height:44px; padding:12px 0; color:#244a39; font-size:13px; font-weight:650; cursor:pointer; }
+.plating-record > summary small { color:#52695b; font-size:12px; font-weight:400; }
+.plating-record > :not(summary) { margin-bottom:6px; }
+.plating-quick-lanes button { white-space:normal; }
+.plating-detail-actions { display:flex; flex-wrap:wrap; align-items:stretch; gap:4px; min-width:0; }
+
+@media(min-width:901px) {
+  .plating-page { max-width:none; padding:0 0 80px }
+  .plating-heading h1 { font-size:var(--mes-heading) }
+  .plating-list,.plating-supplier-balances { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px }
+  .plating-footer { left:var(--nav-width); max-width:none }
+  .plating-lanes button,.plating-stage-switch button { min-height:var(--mes-control); padding-block:4px }
+}

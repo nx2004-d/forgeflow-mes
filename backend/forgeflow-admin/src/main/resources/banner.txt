@@ -1,0 +1,5 @@
+========================================
+ FORGEFLOW MES
+ Version: ${forgeflow-mes.version}
+ Spring Boot: ${spring-boot.version}
+========================================

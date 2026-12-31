@@ -1,0 +1,78 @@
+/* The detail editor only. Print preview and physical print keep the paper template. */
+@media screen {
+  .detail-page .production-sheet:not(.is-print) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: clamp(12px, 2vw, 24px);
+    border: 1px solid #dce7e2;
+    border-radius: 14px;
+    container-type: inline-size;
+    color: #203c34;
+
+    & .production-title strong { color: #174d40; font-size: 21px; }
+    & .production-title span { background: #edf6f1; color: #356452; border-radius: 20px; padding: 4px 10px; }
+    & .production-paper { grid-template-columns: minmax(0, 1fr) 142px; gap: 12px; align-items: start; border: 0; }
+    & .excel-header { display: block; }
+    & .excel-header colgroup { display: none; }
+    & .excel-header tbody {
+      --control: 34px;
+      display: grid; grid-template-columns: repeat(3, 2em minmax(0,1fr)) repeat(2, 2em minmax(128px,1fr));
+      gap: 8px; align-items: center; padding: 12px;
+      font-size: 13px; background: #f7faf8; border: 1px solid #dae5de; border-radius: 10px;
+    }
+    & .excel-header tr { display: contents; }
+    & .excel-header tr > th:first-child { grid-column-start: 1; }
+    & .excel-header :is(th,td) { min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; }
+    & .excel-header th { color: #425c50; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    & .excel-header th.handwritten-label { background: transparent; color: #65776c; }
+    & .handwritten-blank { min-height: 0; width: min(100%, 3em); height: 1em; border-bottom: 1px solid #a4b7ac; }
+    & .excel-header td > :is(input,textarea,.saved-value,.sheet-date-editor) {
+      display: block; box-sizing: border-box; width: 100%; min-height: var(--control); height: var(--control);
+      font: inherit; font-size: 13px; line-height: 20px;
+    }
+    & .excel-header td > :is(input,textarea,.saved-value), & .sheet-date-editor .el-input__wrapper {
+      box-sizing: border-box; padding: 6px 8px; background: white; color: #203c34;
+      border: 1px solid #cad9d0; border-radius: 6px; box-shadow: none; text-align: left;
+    }
+    & .excel-header td > textarea { resize: none; overflow-y: auto; }
+    & .excel-header td > .saved-value { height: auto; }
+    & .sheet-date-editor .el-input__wrapper { display:flex; width:100%; height:var(--control); padding-block:0; }
+    & .sheet-date-editor .el-input__inner { height:100%; text-align:left; padding:0; }
+    & .excel-header td > :is(input,textarea):focus, & .sheet-date-editor .el-input__wrapper.is-focus { outline:2px solid #50836c; outline-offset:-1px; }
+    & .sheet-explanation textarea { box-sizing:border-box; min-height:48px;height:56px; padding:8px; border:1px solid #cad9d0;border-radius:6px; }
+    & .sheet-explanation { margin-top: 18px; padding: 14px 0; border-block: 1px solid #e1ebe5; min-height: 0; }
+    & .sheet-artwork { padding: 16px 0 0; min-height: 0; }
+    & .artwork-upload { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: #526b61; font-size: 13px; margin-bottom: 12px; }
+    & .upload-label input { max-width: 100%; }
+    & .upload-label input::file-selector-button { margin: 0 8px; padding: 5px 10px; border: 1px solid #bbd3c6; background: #eff7f2; border-radius: 6px; cursor: pointer; }
+    & .artwork-figure { padding: 12px; border: 1px solid #dce7e1; border-radius: 10px; margin: 8px 0; }
+    & .artwork-figure img { max-height: 260px; }
+    & .artwork-empty { height: 80px; }
+    & .sheet-tracking { padding: 10px; border: 1px solid #dce7e1; border-radius: 10px; }
+    & .serial-panel { background: #eff7f2; border: 0; border-radius: 6px; min-height: 0; }
+    & .sheet-qr { max-width: 146px; }
+  }
+  @container (min-width: 751px) {
+    .detail-page .production-sheet:not(.is-print) .excel-header :is(tr:nth-child(2),tr:nth-child(3)) td:last-child { grid-column: 8 / -1; }
+    /* Share the last two field slots without moving the first three labels. */
+    .detail-page .production-sheet:not(.is-print) .excel-header th.handwritten-label {
+      grid-area: 4 / 7 / 5 / -1; justify-self: start;
+      display: inline-flex; align-items: baseline; gap: .5em;
+    }
+    .detail-page .production-sheet:not(.is-print) .excel-header th.handwritten-label:nth-child(9) { justify-self: center; }
+    .detail-page .production-sheet:not(.is-print) .excel-header th.handwritten-label:nth-child(11) { justify-self: end; }
+    .detail-page .production-sheet:not(.is-print) .handwritten-label::after { content: ''; width: 2.6em; border-bottom: 1px solid #a4b7ac; }
+    .detail-page .production-sheet:not(.is-print) td[data-field="handwritten"] { display: none; }
+  }
+  @container (max-width: 960px) {
+    .detail-page .production-sheet:not(.is-print) .production-paper { grid-template-columns: minmax(0,1fr); }
+  }
+  @container (max-width: 750px) {
+    .detail-page .production-sheet:not(.is-print) .excel-header tbody {grid-template-columns:repeat(2,2em minmax(0,1fr));}
+  }
+  @container (max-width: 430px) {
+    .detail-page .production-sheet:not(.is-print) .excel-header tbody {grid-template-columns:2em minmax(0,1fr);}
+  }
+}

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.forgeflow.mes.badge.mapper.BadgePublicTokenMapper">
+
+    <resultMap type="BadgePublicToken" id="BadgePublicTokenResult">
+        <result property="tokenId" column="token_id" />
+        <result property="token" column="token" />
+        <result property="workorderId" column="workorder_id" />
+        <result property="cardId" column="card_id" />
+        <result property="scope" column="scope" />
+        <result property="isActive" column="is_active" />
+        <result property="expiresAt" column="expires_at" />
+        <result property="publicTitle" column="public_title" />
+        <result property="publicStatus" column="public_status" />
+        <result property="etaDate" column="eta_date" />
+        <result property="logisticsNo" column="logistics_no" />
+        <result property="contactName" column="contact_name" />
+        <result property="contactEmail" column="contact_email" />
+        <result property="remark" column="remark" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <select id="selectActiveTokenByToken" parameterType="String" resultMap="BadgePublicTokenResult">
+        select token_id, token, workorder_id, card_id, scope, is_active, expires_at,
+               public_title, public_status, eta_date, logistics_no, contact_name,
+               contact_email, remark, create_by, create_time, update_by, update_time
+        from badge_public_token
+        where token = #{token}
+          and is_active = 'Y'
+          and (expires_at is null or expires_at > now())
+        limit 1
+    </select>
+
+    <select id="selectActiveTokenByCardId" parameterType="Long" resultMap="BadgePublicTokenResult">
+        select token_id, token, workorder_id, card_id, scope, is_active, expires_at,
+               public_title, public_status, eta_date, logistics_no, contact_name,
+               contact_email, remark, create_by, create_time, update_by, update_time
+        from badge_public_token
+        where card_id = #{cardId}
+          and scope = 'CARD'
+          and is_active = 'Y'
+          and (expires_at is null or expires_at > now())
+        order by token_id desc
+        limit 1
+    </select>
+
+    <select id="selectActiveTokenByWorkorderId" parameterType="Long" resultMap="BadgePublicTokenResult">
+        select token_id, token, workorder_id, card_id, scope, is_active, expires_at,
+               public_title, public_status, eta_date, logistics_no, contact_name,
+               contact_email, remark, create_by, create_time, update_by, update_time
+        from badge_public_token
+        where workorder_id = #{workorderId}
+          and scope = 'ORDER' and card_id is null
+          and is_active = 'Y'
+          and (expires_at is null or expires_at > now())
+        order by token_id desc
+        limit 1
+    </select>
+
+    <insert id="insertBadgePublicToken" parameterType="BadgePublicToken" useGeneratedKeys="true" keyProperty="tokenId">
+        insert into badge_public_token
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="token != null and token != ''">token,</if>
+            <if test="workorderId != null">workorder_id,</if>
+            <if test="cardId != null">card_id,</if>
+            <if test="scope != null and scope != ''">scope,</if>
+            <if test="isActive != null and isActive != ''">is_active,</if>
+            <if test="expiresAt != null">expires_at,</if>
+            <if test="publicTitle != null">public_title,</if>
+            <if test="publicStatus != null">public_status,</if>
+            <if test="etaDate != null">eta_date,</if>
+            <if test="logisticsNo != null">logistics_no,</if>
+            <if test="contactName != null">contact_name,</if>
+            <if test="contactEmail != null">contact_email,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="token != null and token != ''">#{token},</if>
+            <if test="workorderId != null">#{workorderId},</if>
+            <if test="cardId != null">#{cardId},</if>
+            <if test="scope != null and scope != ''">#{scope},</if>
+            <if test="isActive != null and isActive != ''">#{isActive},</if>
+            <if test="expiresAt != null">#{expiresAt},</if>
+            <if test="publicTitle != null">#{publicTitle},</if>
+            <if test="publicStatus != null">#{publicStatus},</if>
+            <if test="etaDate != null">#{etaDate},</if>
+            <if test="logisticsNo != null">#{logisticsNo},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="contactEmail != null">#{contactEmail},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <delete id="deleteByWorkorderIds">
+        delete from badge_public_token
+        where workorder_id in
+        <foreach collection="workorderIds" item="workorderId" separator="," open="(" close=")">
+            #{workorderId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,156 @@
+.plating-task-page {
+  --line:var(--mes-line); --pine:var(--mes-green); --muted:var(--floor-muted);
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+}
+.plating-task-page > * { flex:1 0 100%; min-width:0 }
+.plating-task-page > :is(.plating-heading,.plating-more:not([open])) { flex:none; margin:0 }
+.plating-task-page > .plating-stage-switch { flex:1 1 142px; max-width:350px; margin:0; padding:0 }
+.plating-task-page > .plating-more { margin-left:auto }
+.plating-task-page > .plating-more summary { font-size:16px }
+.plating-workspace .plating-task-page .task-workspace {
+  grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center;
+}
+.plating-task-controls { display:flex; align-items:center; gap:6px 12px; grid-column:1/-1; flex-wrap:wrap }
+.plating-task-controls h2 { white-space:nowrap }
+.plating-task-controls .plm-toggle { margin-left:auto }
+.plating-task-page .plating-task-controls .plm-toggle,.plm .plm-bar button.plm-toggle {
+  border:1px solid var(--floor-edge); color:var(--pine); background:transparent;
+  border-radius:7px; padding:5px 9px; font-size:14px; min-height:40px; white-space:nowrap;
+}
+.plating-task-page .task-workspace > .task-search { grid-column:1/-1 }
+.plating-task-page .task-workspace > :is(.plm-focus,.task-orders,.task-error,.task-empty,.task-pagination) { grid-column:1/-1 }
+.plating-task-page .task-workspace .task-orders { gap:0; border-top:1px solid var(--line) }
+.plating-task-page .task-orders .task-order {
+  display:grid; grid-template-columns: minmax(180px,25%) minmax(0,1fr); align-items:center;
+  border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent;
+}
+.plating-task-page .task-orders .task-order header {
+  display:grid; grid-template-columns:52px minmax(0,1fr); gap:2px 10px; align-items:center;
+  padding:6px 8px; background:transparent;
+}
+.plating-task-page .task-orders .task-order header:not(:has(.plate-art)) { grid-template-columns:1fr }
+.plating-task-page .task-order header:has(span) h3 { align-self:end }
+.plating-task-page .task-order header span { align-self:start }
+.plating-task-page .task-order button.plate-art { grid-row:1/3; width:52px; padding:0; border:0; font-size:12px }
+.plating-task-page .task-order > :not(header) { grid-column:2 }
+.plating-task-page .task-order .task-row { padding:7px 8px }
+.plating-task-page .task-row .task-description {
+  flex:1; display:grid; grid-template-columns:minmax(100px,32%) minmax(0,1fr); align-items:center; gap:2px 10px;
+}
+.plating-task-page .task-description small:not(.action-reason) { grid-column:2; grid-row:1/3; font-size:14px }
+.plating-task-page .task-description :is(p,.action-reason) { grid-column:1 }
+.plating-task-page .plm-focus { color:var(--mes-ink); min-width:0 }
+.plating-task-page .plm-focus svg { width:22px; height:22px }
+.plating-task-page .plm-focus button {
+  display:flex; align-items:center; justify-content:center; font:inherit;
+  color:inherit; background:transparent; border:0; padding:0;
+}
+.plm-batch-task + .plm-batch-task { margin-top:1.2em; padding-top:1em; border-top:1px solid var(--line) }
+.plm-batch-task p { margin:-.5em 0 .8em; font-size:.9em }
+.plating-task-page .task-workspace .task-tools button { background:transparent; color:var(--pine) }
+.plating-task-page .task-workspace .task-tools button[aria-pressed=true] { background:#e4f0e8 }
+.plating-task-page .task-workspace .task-primary { background:var(--pine); border-color:var(--pine) }
+.plating-task-page .task-workspace .task-search input { background:transparent }
+.plm .plm-step, .plm-focus .plm-turn { display:none }
+.plm-focus .plm-rail {
+  display:flex; position:relative; gap:3%; overflow-x:auto; scrollbar-width:none;
+  border-bottom:1px solid var(--line); padding:10px 0;
+}
+.plm-focus .plm-rail button {
+  position:relative; flex:0 0 22.75%; min-width:0; flex-direction:column; gap:3px;
+  padding:4px 1px; border:1px solid transparent; border-bottom-width:4px;
+  border-radius:9px 9px 3px 3px; color:var(--muted); font-size:clamp(13px,3.8vw,17px);
+}
+.plm-focus .plm-rail button[aria-current=true] {
+  color:var(--pine); font-weight:700; border-color:#b4c9bd; border-bottom-color:var(--pine);
+}
+.plm-rail :is(img,small) { width:100%; height:clamp(35px,5.9svh,65px); object-fit:contain; align-content:center }
+.plm-rail span { max-width:100%; overflow-wrap:anywhere }
+.plm-rail i { position:absolute; top:0; right:3px; color:#b42318; font-weight:800 }
+.plm-job { max-width:510px; margin:auto; font-size:16px; overflow-wrap:anywhere }
+.plm-focus button.plm-hero {
+  width:100%; height:clamp(100px,17svh,180px); position:relative; margin:10px auto;
+  color:var(--pine); cursor:zoom-in;
+}
+.plm-hero img { width:100%; height:100%; object-fit:contain }
+.plm-hero svg { position:absolute; top:8px; right:6px }
+.plm-title { display:flex; flex-direction:column; gap:.16em; text-align:center; line-height:1.25 }
+.plm-title strong { order:2; font:600 1.2em/1.2 "Segoe UI",sans-serif; color:var(--muted) }
+.plm-title b { font-size:20px }
+.plm-data dl {
+  margin:.6em 0 1em; display:grid; grid-template-columns:34% minmax(0,1fr);
+  gap:.4em; align-items:baseline; color:var(--muted);
+}
+.plm-data dd { margin:0; font-weight:700; font-size:1.12em; color:#141c19 }
+.plm-focus .plm-data button.plm-start {
+  width:100%; min-height:44px; border-radius:8px; font-size:16px;
+  font-weight:700; background:var(--pine); color:white; border:0;
+}
+.plm-focus .plm-open {
+  min-height:48px; margin:.25em auto .5em; color:var(--pine);
+  text-decoration:underline; text-underline-offset:.2em;
+}
+.plm-data .action-reason,.plm-attention { display:block; margin:.5em 0; color:#b42318 }
+@media (max-width:900px) {
+  .plating-workspace .plating-task-page { padding:0 2px 60px; gap:6px }
+  .plating-task-page > .plating-more summary { font-size:14px; padding:7px 0; min-height:38px }
+  .plating-workspace .plating-task-page .task-workspace { gap:6px }
+  .plating-workspace .plating-task-page .task-workspace h2 { font-size:16px }
+  .plating-task-page .task-workspace .task-tools { gap:4px }
+  .plating-task-page .task-workspace .task-tools button { min-height:40px; font-size:14px; padding:4px 6px }
+  .plating-task-page .task-workspace .task-tools button svg { display:block }
+  .plating-task-page .task-workspace .task-tools button span { display:none }
+  .plating-task-controls { gap:4px; justify-content:space-between }
+  .plating-task-page .task-workspace .task-tools[role=group] { justify-content:space-between; flex:auto }
+  .plating-task-page .task-workspace .task-tools[role=group] button { flex:1 }
+  .plating-task-page .task-orders .task-order { grid-template-columns:80px minmax(0,1fr) }
+  .plating-task-page .task-orders .task-order header {
+    display:flex; flex-direction:column; padding:6px 4px; gap:0; text-align:center; overflow-wrap:anywhere;
+  }
+  .plating-task-page .task-orders .task-order header :is(h3,span) { align-self:center; max-width:100% }
+  .plating-task-page .task-orders .task-order header span { font-size:12px }
+  .plating-task-page .task-order button.plate-art { width:44px }
+  .plating-task-page .task-order .task-row { padding-inline:4px }
+  .plating-task-page .task-order .task-row button { padding-inline:7px; min-width:66px }
+  .plating-task-page .task-row .task-description { display:flex; flex-direction:column; align-items:start }
+  .plating-task-page .task-description small:not(.action-reason) { font-size:13px }
+  .plm .plm-bar button.plm-toggle { margin:2px 8px 2px auto }
+  .plm .plm-bar button.plm-menu { margin-left:0 }
+  .plm:not(.focused) :is(.plm-head,.plm-focus) { padding:0 14px }
+  .plm:not(.focused) .plm-tabs { margin:6px 0 0 }
+  .plm:not(.focused) .plm-tabs button { height:46px }
+  .plm:not(.focused) .plm-tabs svg { display:none }
+  .plm:not(.focused) .plm-summary { margin:4px 0 }
+  .plm:not(.focused) .plm-review { margin-top:8px }
+}
+@media (min-width:901px) {
+  .plating-task-page .task-workspace .task-tools button,.plating-task-page .plating-stage-switch button { font-size:15px }
+  .plm-focus .plm-rail,.plm .plm-tabs { display:none }
+  .plm:not(.focused) .plm-head { padding-bottom:10px; gap:10px }
+  .plm .plm-bar button.plm-toggle { order:1 }
+  .plm .plm-step {
+    display:block; color:inherit;
+    font-family:inherit; font-size:16px; font-weight:650;
+    min-height:40px; background:transparent; border:1px solid var(--floor-edge); border-radius:9px; padding:0 8px;
+  }
+  .plm .plm-head .plm-search { width:min(36%,420px); margin-left:auto; height:40px; font-size:16px }
+  .plm .plm-bar button.plm-menu { margin-left:0; font-size:17px }
+  .plm-focus .plm-turn { display:flex; align-items:center; gap:14px; font-size:16px }
+  .plm-focus .plm-turn strong { margin-right:auto }
+  .plm-focus .plm-turn button { border:1px solid var(--floor-edge); border-radius:9px; width:44px; height:44px }
+  .plm-focus .plm-turn button:hover { background:#ecf5ef }
+  .plm-job {
+    display:grid; grid-template-columns:220px minmax(0,1fr); gap:28px; align-items:center;
+    padding:12px 0; max-width:780px;
+  }
+  .plm-focus button.plm-hero { height:200px; margin:0 }
+  .plm-job:has(.plm-batch-task + .plm-batch-task) button.plm-hero {
+    align-self:start; position:sticky; top:16px;
+  }
+  .plm-hero svg { width:28px; height:28px }
+  .plm-title { text-align:left }
+  .plm-title strong { order:0; font-size:26px; line-height:1.2; color:inherit; font-weight:800 }
+  .plm-data dl { border-top:1px solid var(--line); padding-top:10px; gap:6px }
+}
+.plm-job.plm-no-art { display:block; max-width:510px }
+.plm-focus .plm-no-art button.plm-hero { height:44px; margin:0 0 8px; background:#eef3f0; position:relative; top:0 }

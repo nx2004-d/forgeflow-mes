@@ -1,0 +1,23 @@
+import { fillIdentity } from './fixtures'
+import {test,expect} from '@playwright/test'
+import {backend,login} from './fixtures'
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')
+async function testFailure(page,kind){
+ await page.addInitScript(kind=>{
+  if(kind==='association'){let count=0;const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(value.scope?.startsWith('order:')&&++count===2&&!sessionStorage.getItem('fault-association')){sessionStorage.setItem('fault-association','1');throw new Error('simulated association failure')}return put.call(this,value,...args)}}
+  if(kind==='cleanup'){const remove=Storage.prototype.removeItem;Storage.prototype.removeItem=function(key){if(key.startsWith('forgeflow-order-draft:')&&!sessionStorage.getItem('fault-cleanup')){sessionStorage.setItem('fault-cleanup','1');throw new Error('simulated cleanup failure')}return remove.call(this,key)}}
+ },kind)
+ const state=await backend(page);const uploads=[];await page.route('**/prod-api/mes/orders/100/artworks',route=>{uploads.push(route.request().postData());return route.fulfill({json:{code:200,data:{artworkId:1}}})});await login(page,'/orders/new');await page.getByLabel('产品',{exact:true}).fill('恢复测试');await page.getByLabel('插入图稿').setInputFiles([{name:'art.png',mimeType:'image/png',buffer:png},{name:'art-two.png',mimeType:'image/png',buffer:png}]);await expect(page.getByRole('img',{name:'art.png'})).toBeVisible();await fillIdentity(page);await page.getByLabel('本单黑白稿',{exact:true}).first().check();await page.getByRole('button',{name:'确认创建',exact:true}).click();await expect(page.getByText('订单已创建',{exact:false}).first()).toBeVisible();await expect(page.getByRole('button',{name:'继续处理已创建订单'})).toBeEnabled();expect(state.createBodies).toHaveLength(1);if(kind==='association'&&process.env.FORGEFLOW_RECOVERY_SCREEN)await page.screenshot({path:process.env.FORGEFLOW_RECOVERY_SCREEN,fullPage:true})
+ await page.reload();await expect(page.getByText('订单已创建',{exact:false}).first()).toBeVisible();await page.getByRole('button',{name:'继续处理已创建订单'}).click();await expect(page).toHaveURL(/orders\/100\?tab=sheet/);expect(state.createBodies).toHaveLength(1);await expect.poll(()=>uploads.length).toBe(2);expect(uploads.some(body=>body.includes('art.png'))).toBe(true);expect(uploads.some(body=>body.includes('art-two.png'))).toBe(true)
+}
+test('association failure preserves created order and restores after reload',async({page})=>testFailure(page,'association'))
+test('draft cleanup failure preserves created order and restores after reload',async({page})=>testFailure(page,'cleanup'))
+test('failed order-detail navigation retains created order for retry',async({page})=>{
+ const state=await backend(page);await login(page,'/orders/new');await page.getByLabel('产品',{exact:true}).fill('跳转恢复');
+ await page.evaluate(()=>{const router=document.querySelector('#app').__vue_app__.config.globalProperties.$router;router.replace=async()=>{throw new Error('simulated navigation failure')}})
+ await fillIdentity(page);await page.getByRole('button',{name:'确认创建',exact:true}).click();await expect(page.getByText('订单已创建',{exact:false}).first()).toBeVisible();await expect(page.getByRole('button',{name:'继续处理已创建订单'})).toBeEnabled();expect(state.createBodies).toHaveLength(1);await page.reload();await page.getByRole('button',{name:'继续处理已创建订单'}).click();await expect(page).toHaveURL(/orders\/100\?tab=sheet/);expect(state.createBodies).toHaveLength(1)
+})
+test('receipt storage failure retains original create operation for safe replay',async({page})=>{
+ await page.addInitScript(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('forgeflow-order-created:')&&!sessionStorage.getItem('fault-receipt')){set.call(this,'fault-receipt','1');throw new Error('receipt storage unavailable')}return set.call(this,key,value)}})
+ const state=await backend(page);await login(page,'/orders/new');await page.getByLabel('产品',{exact:true}).fill('回执恢复');await fillIdentity(page);await page.getByRole('button',{name:'确认创建',exact:true}).click();await expect(page.getByText('订单已创建',{exact:false}).first()).toBeVisible();expect(state.createBodies).toHaveLength(1);await page.reload();await expect(page.getByRole('button',{name:'重试原建单请求'})).toBeVisible();await page.getByRole('button',{name:'重试原建单请求'}).click();await expect(page).toHaveURL(/orders\/100\?tab=sheet/);expect(state.createBodies).toHaveLength(2);expect(state.createBodies[0]).toEqual(state.createBodies[1]);expect(state.created).toBe(1)
+})

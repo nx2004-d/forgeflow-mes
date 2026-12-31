@@ -1,0 +1,151 @@
+{
+  "pages": [
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/index",
+      "style": {
+        "navigationBarTitleText": "首页",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/workbench/index",
+      "style": {
+        "navigationBarTitleText": "工作台",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/coloring/index",
+      "style": {
+        "navigationBarTitleText": "上色作业",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/scan/index",
+      "style": {
+        "navigationBarTitleText": "扫码识别订单"
+      }
+    },
+    {
+      "path": "pages/departments/index",
+      "style": {
+        "navigationBarTitleText": "部门管理",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/progress/index",
+      "style": {
+        "navigationBarTitleText": "进度追踪",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 80
+      }
+    },
+    {
+      "path": "pages/report/index",
+      "style": {
+        "navigationBarTitleText": "提交生产进度"
+      }
+    },
+    {
+      "path": "pages/records/index",
+      "style": {
+        "navigationBarTitleText": "我的提交记录",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 80
+      }
+    },
+    {
+      "path": "pages/manager/index",
+      "style": {
+        "navigationBarTitleText": "订单管理",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 80
+      }
+    },
+    {
+      "path": "pages/manager/order",
+      "style": {
+        "navigationBarTitleText": "进度详情",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/manager/records",
+      "style": {
+        "navigationBarTitleText": "扫码记录",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 80
+      }
+    },
+    {
+      "path": "pages/alerts/index",
+      "style": {
+        "navigationBarTitleText": "我的提醒",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/lots/index",
+      "style": {
+        "navigationBarTitleText": "批次作业",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/flow/order",
+      "style": {
+        "navigationBarTitleText": "订单流转",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/flow/queue",
+      "style": {
+        "navigationBarTitleText": "我的部门任务",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 80
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#7b8495",
+    "selectedColor": "#2563eb",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/workbench/index",
+        "text": "工作台"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "FORGEFLOW MES",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f4f6f8",
+    "backgroundTextStyle": "dark"
+  }
+}

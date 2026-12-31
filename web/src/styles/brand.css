@@ -1,0 +1,162 @@
+/* Shared screen palette. Keep printed production sheets independent. */
+@media screen {
+  :root {
+    --mes-paper: #fdfbf8;
+    --mes-ink: #073d30;
+    --mes-green: #006047;
+    --mes-line: #e2e2dd;
+  }
+  .forgeflow-ui, .forgeflow-ui .shell {
+    --mes-green: #006047;
+    --mes-line: #e2e2dd;
+    --el-color-primary: var(--mes-green);
+    --el-color-primary-dark-2: #004634;
+    --el-color-primary-light-3: #287663;
+    --el-color-primary-light-5: #68a395;
+    --el-color-primary-light-7: #a7cdc1;
+    --el-color-primary-light-8: #c9e1d9;
+    --el-color-primary-light-9: #eaf3ef;
+    --el-border-radius-base: 8px;
+    --el-border-color: #c9cecb;
+    --el-text-color-regular: #29332f;
+    color: #1a2420;
+    background: var(--mes-paper);
+    font-family: "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .forgeflow-ui .shell { --mes-heading: clamp(22px,2vw,26px) }
+  .forgeflow-ui .topbar { background:var(--mes-paper); color:var(--mes-ink) }
+  .forgeflow-ui .topbar :is(.orders-create,.case-inbox) { border-radius:8px; padding-inline:14px }
+  .forgeflow-ui .topbar .case-inbox { color:var(--mes-green); background:#e7f2eb }
+  .forgeflow-ui .location strong {font-size:16px; color:var(--mes-ink)}
+  .forgeflow-ui .sidebar .brand { font-weight:750; letter-spacing:.055em }
+  .forgeflow-ui .sidebar .station-icon { width:1.22em; height:1.22em; flex:none }
+  .forgeflow-ui .sidebar .flat-nav a { display:flex; align-items:center; gap:12px }
+  .forgeflow-ui .workspace .el-table {
+    --el-table-header-bg-color: #f1f6f3;
+    --el-table-header-text-color: #50655f;
+    --el-table-row-hover-bg-color: #edf5ef;
+    --el-table-border-color: var(--mes-line);
+    --el-table-bg-color:var(--mes-paper);
+    --el-table-tr-bg-color:var(--mes-paper);
+  }
+  .forgeflow-ui .workspace .management-page .panel {
+    background:transparent; box-shadow:none; padding-inline:0; border-width:1px 0 0; border-radius:0;
+  }
+  .forgeflow-ui .management-page .grid { gap:0; padding-block:16px; border-top:1px solid var(--mes-line) }
+  .forgeflow-ui .management-page .stat {
+    background:transparent; border:0; border-radius:0;
+    border-inline-start:1px solid var(--mes-line); padding:8px clamp(12px,2vw,28px);
+  }
+  .forgeflow-ui .management-page .stat:first-child { border:0 }
+  .forgeflow-ui .management-page :is(.stat strong,h2,.muted strong) { color:var(--mes-ink) }
+  .forgeflow-ui .management-page .muted { color:#616b65 }
+  .forgeflow-ui .manager-home { --green:var(--mes-green); --line:var(--mes-line); --muted:#626c66; color:var(--mes-ink) }
+  .forgeflow-ui .manager-home section { background:transparent; border:0; border-radius:0 }
+  .forgeflow-ui .manager-home .mh-top :is(input,button,a:not(.mh-primary)) { background:transparent; border-color:#c7cfc9 }
+  .forgeflow-ui .manager-home .mh-primary { background:var(--mes-green) }
+  .forgeflow-ui .mh-pins { gap:6px 18px; margin:8px 0 16px }
+  .forgeflow-ui .mh-pins a { font-size:14px; font-weight:600 }
+  .forgeflow-ui .mh-stats { border-block:1px solid var(--mes-line); padding:14px 0 }
+  .forgeflow-ui .mh-stats a { color:#545e58; font-size:16px; gap:6px }
+  .forgeflow-ui .mh-stats strong { font-size:clamp(24px,2vw,30px); line-height:1.25; color:var(--mes-ink) }
+  .forgeflow-ui .mh-stats strong small { color:inherit; font-size:.62em; font-weight:600 }
+  .forgeflow-ui .mh-stats a svg { background:none; color:var(--mes-green); padding:0 }
+  .forgeflow-ui .mh-grid { margin:0; grid-template-columns:1fr; gap:0 }
+  .forgeflow-ui .mh-grid section { padding:14px 0 10px; border-bottom:1px solid var(--mes-line) }
+  .forgeflow-ui .mh-row h2 { font-size:clamp(18px,1.5vw,22px); color:var(--mes-ink) }
+  .forgeflow-ui .mh-item { border-color: var(--mes-line); font-size:15px; padding:10px 4px }
+  .forgeflow-ui .mh-tabs button { font-size:15px; border-radius:0 }
+  .forgeflow-ui .mh-bar { font-size:16px; grid-template-columns:minmax(100px,16%) 1fr minmax(60px,8%); color:#17231e; padding:4px 0 }
+  .forgeflow-ui .mh-bar :is(i,b) { height:11px; border-radius:12px; background:#e7ede8 }
+  .forgeflow-ui .mh-bar b { background:#087458 }
+  .forgeflow-ui .mh-bar strong { text-align:right }
+  .forgeflow-ui .mh-foot { gap:12px }
+  .forgeflow-ui .mh-foot button { flex:none }
+  .forgeflow-ui .login-page { background:var(--mes-paper); color:var(--mes-ink); min-height:100dvh }
+  .forgeflow-ui .login-art { background:#003e30 }
+  .forgeflow-ui .login-art .brand { font:750 32px "Segoe UI",sans-serif; letter-spacing:2px }
+  .forgeflow-ui .login-art .brand span { display:block; margin-top:5px; font-size:11px; font-weight:450; color:#c0dad0 }
+  .forgeflow-ui .login-art h1 { margin-top:20px; font-size:clamp(38px,4vw,60px) }
+  .forgeflow-ui .login-form { max-width:410px }
+  .forgeflow-ui .login-form h2 { font-size:30px; margin-bottom:8px }
+  .forgeflow-ui .login-form .muted { color:#667269 }
+  .forgeflow-ui .login-form .el-form { margin-top:30px }
+  .forgeflow-ui .login-form :is(.el-input__wrapper,.el-button) { min-height:46px; font-size:16px; border-radius:8px }
+  .login-form .row { width:100% }
+  .login-form .row button { background:transparent; border:0; padding:0; cursor:pointer }
+  .login-form .row img { display:block; border-radius:6px }
+}
+@media screen and (min-width:901px) {
+  .forgeflow-ui .shell:not(.nav-folded) { --nav-width:clamp(190px,16.7vw,256px) }
+  .forgeflow-ui .sidebar { background:#003e30; padding:0 12px }
+  .forgeflow-ui .sidebar .brand { min-height:84px; padding:0 12px; font-size:clamp(24px,2.25vw,34px) }
+  .forgeflow-ui .sidebar #mes-links nav { overflow-y:auto; gap:4px }
+  .forgeflow-ui .sidebar nav :is(a,button) { color:#f5fffb; font-size:clamp(14px,1.14vw,18px); font-weight:550; border-radius:8px; min-height:44px; padding:11px 12px }
+  .forgeflow-ui .sidebar .subnav a { font-size:14px; padding:8px 10px; min-height:36px }
+  .forgeflow-ui .sidebar nav :is(a:hover,button:hover) { background:#105344 }
+  .forgeflow-ui .sidebar nav :is(.selected button,button[aria-expanded=true],a.router-link-exact-active) { background:#08694f; color:white }
+  .forgeflow-ui .sidebar-account { gap:8px; padding:16px 6px; min-height:70px; margin-top:auto }
+  .forgeflow-ui .sidebar .logout { flex:none; padding:0 8px; font-size:13px }
+  .forgeflow-ui .topbar { min-height:68px; padding:9px clamp(16px,2vw,32px) 9px 12px; gap:12px }
+  .forgeflow-ui .topbar :is(.orders-create,.case-inbox) { min-height:38px; font-size:14px }
+  .forgeflow-ui .workspace > main > .manager-home { padding:4px clamp(4px,1.5vw,28px) 24px }
+}
+@media screen and (max-width:900px) {
+  .forgeflow-ui .shell { --mes-heading:21px }
+  .forgeflow-ui .sidebar { background:var(--mes-paper); color:var(--mes-ink); border-bottom:1px solid var(--mes-line) }
+  .forgeflow-ui .sidebar .brand { color:var(--mes-ink); font-size:18px; min-height:50px }
+  .forgeflow-ui .sidebar :is(.logout,.nav-toggle,.case-inbox) { color:var(--mes-ink) }
+  .forgeflow-ui .sidebar .nav-toggle { font-size:13px }
+  .forgeflow-ui .sidebar #mes-links nav :is(a,button) { color:var(--mes-ink); background:#f1f4ee; border-radius:7px }
+  .forgeflow-ui .sidebar #mes-links nav :is(.router-link-exact-active,button[aria-expanded=true]) { color:white; background:var(--mes-green) }
+  .forgeflow-ui .sidebar .flat-nav a { justify-content:center }
+  .forgeflow-ui .topbar .orders-create { padding-inline:10px }
+  .forgeflow-ui .management-page .grid { row-gap:16px; margin-bottom:8px }
+  .forgeflow-ui .management-page .stat:nth-child(odd) { border:0 }
+  .forgeflow-ui .management-page .stat { padding:4px 10px }
+  .forgeflow-ui .management-page .stat strong { font-size:25px; margin:5px 0 }
+  .forgeflow-ui .mh-pins { gap:3px 12px; margin:5px 0 10px }
+  .forgeflow-ui .mh-stats { gap:16px 0; padding:14px 0 }
+  .forgeflow-ui .mh-stats a { font-size:14px; padding:0 10px; gap:4px }
+  .forgeflow-ui .mh-stats strong { font-size:23px }
+  .forgeflow-ui .mh-grid section { padding:16px 0 }
+  .forgeflow-ui .mh-tabs { justify-content:space-between; gap:0 5px }
+  .forgeflow-ui .mh-tabs button { font-size:13px; min-height:43px }
+  .forgeflow-ui .mh-bar { font-size:14px; grid-template-columns:86px 1fr 54px }
+  .forgeflow-ui .login-form::before { content:'FORGEFLOW'; display:block; margin-bottom:42px; font:750 26px "Segoe UI",sans-serif; letter-spacing:2px }
+}
+
+@media screen {
+  .mh-date { font-size:15px; color:#606b64; margin-left:10px }
+  .mh-task { display:flex; gap:12px; align-items:center; border-bottom:1px solid var(--mes-line) }
+  .forgeflow-ui .mh-task .mh-item { flex:1; min-width:0; border:0 }
+  .personal-home .mh-tabs button {
+    font:inherit; cursor:pointer; background:none; border-width:0 0 3px; border-style:solid;
+  }
+  .personal-home .mh-tabs button[aria-pressed=true] { border-color:var(--mes-green); color:var(--mes-ink); font-weight:650 }
+  .personal-home .mh-tabs button[aria-pressed=false] { border-color:transparent }
+  .forgeflow-ui .personal-home .page-head { margin-bottom:8px }
+  .personal-home .board-list article { padding:14px 0 }
+}
+@media screen and (max-width:900px) {
+  .mh-date { font-size:13px; margin-left:0 }
+  .forgeflow-ui .sidebar-account { min-height:42px }
+  .forgeflow-ui .with-shortcuts { padding-bottom:calc(66px + env(safe-area-inset-bottom)) }
+  .mobile-shortcuts {
+    position:fixed; bottom:0; left:0; right:0; z-index:100;
+    display:flex; background:var(--mes-paper); border-top:1px solid var(--mes-line);
+    padding:5px 0 calc(5px + env(safe-area-inset-bottom));
+  }
+  .mobile-shortcuts a { display:grid; flex:1; justify-items:center; gap:3px; min-height:46px;
+    padding:3px 0; color:#53635b; font-size:12px }
+  .mobile-shortcuts a.router-link-exact-active { color:var(--mes-green); font-weight:700 }
+  .mobile-shortcuts svg { width:22px; height:22px }
+  .forgeflow-ui .personal-home .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; padding-block:10px }
+  .forgeflow-ui .personal-home .stat { padding:0 6px }
+  .forgeflow-ui .personal-home .stat:nth-child(3) { border-left:1px solid var(--mes-line) }
+  .forgeflow-ui .personal-home .stat:last-child { display:none }
+  .forgeflow-ui .personal-home .stat .muted { line-height:1.45; font-size:12px }
+  .personal-home .mh-tabs { padding-top:0; justify-content:space-around }
+}
+@media print { .mobile-shortcuts { display:none } }

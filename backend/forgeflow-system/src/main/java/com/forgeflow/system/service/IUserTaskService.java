@@ -1,0 +1,13 @@
+package com.forgeflow.system.service;
+
+import com.forgeflow.system.domain.UserTask;
+
+import java.util.List;
+
+public interface IUserTaskService {
+
+    public List<UserTask> listTodoList(String usesrName);
+
+    public List<UserTask> listFinishedList(String usesrName);
+
+}

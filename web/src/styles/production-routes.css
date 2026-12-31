@@ -1,0 +1,70 @@
+.route-ui{--ink:#173e34;--green:#155b4e;--border:#d7e5df;color:var(--ink);font-size:15px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+.route-ui fieldset,.route-editor{padding:0;border:0;min-inline-size:0;margin:0}
+.route-ui :is(h1,h2,h3,p){margin:0}
+.route-ui h1{font-size:25px}
+.route-ui h2{font-size:20px}
+.route-ui h3{font-size:16px;margin-top:6px}
+.route-ui :is(p,.rt-meta){color:#506960;font-size:14px}
+.route-ui :is(button,select,input:not([type=checkbox]),a){min-height:42px;border-radius:8px;border:1px solid var(--border);padding:8px 12px;font:inherit;color:var(--ink);background:#fff;max-width:100%;min-width:0}
+.route-ui :is(button,a,summary){cursor:pointer;color:var(--green);font-weight:600}
+.route-ui a{display:inline-flex;align-items:center;text-decoration:none}
+.route-ui :is(button,a):hover:not(:disabled){border-color:#459781;background:#edf7f3;color:#13483c}
+.route-ui button:disabled{opacity:.55;cursor:default}
+.route-ui :focus-visible{outline:3px solid #47af99;outline-offset:1px}
+.route-ui :is(input:not([type=checkbox]),select){display:block;width:100%;margin-top:5px;scroll-margin-bottom:106px}
+.route-ui label{display:block;color:#3d554d;font-weight:500}
+.route-ui input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);margin:0 7px 0 0;vertical-align:middle}
+.route-ui label:has(input[type=checkbox]){display:flex;align-items:center;min-height:40px;padding-right:14px;cursor:pointer}
+.route-ui .primary,.route-ui [aria-pressed=true],.route-ui .rt-path [aria-current]{color:white;background:var(--green);border-color:var(--green)}
+.rt-board{max-width:1140px;margin:auto}
+.route-ui :is(.rt-line,.rt-buttons,.rt-tabs,.rt-path,.rt-position){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.route-ui .rt-line{justify-content:space-between}
+.route-ui :is(.rt-line,.rt-buttons) > *{min-width:0}
+.route-ui :is(.rt-grid,.rt-search,.rt-orders){display:grid;gap:12px;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))}
+.route-ui .rt-orders{grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr));align-items:stretch}
+.route-ui .rt-search{grid-template-columns:minmax(0,1fr) auto;max-width:570px}
+.route-ui .rt-search input{margin:0}
+.route-ui .rt-panel,.route-ui button.rt-order{border:1px solid var(--border);box-shadow:0 2px 8px #14392a06;border-radius:13px;background:white;padding:20px}
+.route-ui button.rt-order{text-align:left;display:grid;gap:5px;font-weight:500;padding:16px;grid-template-columns:minmax(0,1fr)}
+.route-ui .rt-order strong{font-size:21px;font-variant-numeric:tabular-nums}
+.route-ui .rt-order b{color:#146854}
+.route-ui .rt-order .rt-line:last-child{border-top:1px solid #e7eeeb;margin-top:6px;padding-top:10px}
+.route-ui .rt-plating-alert{color:#a52323;font-weight:600;background:#fff1ef;padding:12px;border-radius:8px}
+.route-ui .rt-position{background:#e8f5ee;border-left:4px solid #237058;padding:12px;gap:8px 16px}
+.route-ui .rt-position strong{font-size:19px}
+.route-ui .rt-position span:last-child{margin-left:auto}
+.route-ui .rt-record{padding-top:13px;border-top:1px solid var(--border)}
+.route-ui summary{padding:9px 0}
+.route-ui .rt-path{gap:10px 16px}
+.route-ui .rt-path span{display:inline-block;position:relative;border-radius:6px;padding:5px 9px;background:#f0f4f4;font-size:14px}
+.route-ui .rt-path :not(:last-child)::after{content:'›';position:absolute;right:-11px;color:#779488}
+.route-ui .rt-path .rt-custom{color:#87501b;background:#fdf1df}
+.route-ui .rt-path [data-status=DONE]{color:#166b4b;background:#e6f5ee}
+.route-ui .rt-path [data-status=SKIPPED]{text-decoration:line-through}
+.route-ui .rt-blocked{color:#ac2422;background:#fff2ef;font-size:13px}
+.rt-note{color:#834416;background:#fff2dc;border-radius:8px;padding:10px 14px;font-size:14px}
+.route-ui :is(form,details,.rt-panel,.rt-content,.rt-record)>*+*,.route-editor>*+*,.route-ui.rt-board>*+*{margin-top:14px}
+@media(max-width:620px){
+ .route-ui{font-size:14px}
+ .route-ui .rt-panel{padding:14px}
+ .route-ui .rt-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .route-ui :is(button,a,select,input:not([type=checkbox])){min-height:44px;padding:8px 10px}
+ .route-ui :is(input:not([type=checkbox]),select){font-size:16px}
+ .route-ui .rt-position span:last-child{margin-left:0}
+ .route-ui .rt-tabs{gap:6px}
+ .route-ui .rt-tabs button{flex:auto}
+}
+
+.rt-entry { display:contents }
+@media(max-width:900px) {
+  .route-ui .rt-orders { grid-template-columns:minmax(0,1fr); gap:0; padding:0 9px; border:1px solid var(--border); background:#fff; border-radius:8px }
+  .rt-entry { display:flex; align-items:center; gap:9px; padding:9px 0; min-width:0 }
+  .rt-entry + .rt-entry { border-top:1px solid var(--border) }
+  .route-ui .rt-entry .rt-order { flex:1; min-width:0; box-shadow:none; border:0; padding:0; gap:2px; font-size:13px; color:#4f6662; overflow-wrap:anywhere; grid-template-columns:minmax(0,1fr) auto }
+  .route-ui .rt-order strong { font-size:18px; color:#173b35 }
+  .route-ui .rt-order .rt-line:first-child { justify-content:flex-start; gap:2px 8px }
+  .route-ui .rt-order > span { grid-column:1; min-width:0 }
+  .route-ui .rt-order .rt-line:last-child { display:contents }
+  .rt-entry .rt-order b { grid-column:1; font-size:13px }
+  .rt-entry .rt-line:last-child > span { grid-area:1/2/5/3; align-self:center; display:grid; place-items:center; min-height:44px; min-width:60px; padding:0 5px; border-radius:6px; background:#006b59; color:white; font-weight:600 }
+}

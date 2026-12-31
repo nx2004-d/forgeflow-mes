@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.forgeflow.mes.badge.mapper.BadgeUserDepartmentMapper">
+
+    <resultMap id="BadgeUserDepartmentResult" type="BadgeUserDepartment">
+        <result property="userId" column="user_id" />
+        <result property="workshopId" column="workshop_id" />
+        <result property="workshopCode" column="workshop_code" />
+        <result property="workshopName" column="workshop_name" />
+        <result property="primaryFlag" column="primary_flag" />
+        <result property="sortOrder" column="sort_order" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <sql id="selectUserDepartmentVo">
+        select ud.user_id,
+               ud.workshop_id,
+               w.workshop_code,
+               w.workshop_name,
+               ud.primary_flag,
+               coalesce(nullif(w.attr3, 0), 9223372036854775807) as sort_order,
+               ud.create_by,
+               ud.create_time
+        from badge_user_department ud
+        inner join md_workshop w on w.workshop_id = ud.workshop_id
+    </sql>
+
+    <select id="selectByUserId" parameterType="Long" resultMap="BadgeUserDepartmentResult">
+        <include refid="selectUserDepartmentVo" />
+        where ud.user_id = #{userId}
+        order by case when ud.primary_flag = 'Y' then 0 else 1 end,
+                 coalesce(nullif(w.attr3, 0), 9223372036854775807),
+                 w.workshop_id
+    </select>
+
+    <select id="selectByUserIds" resultMap="BadgeUserDepartmentResult">
+        <include refid="selectUserDepartmentVo" />
+        where ud.user_id in
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+        order by ud.user_id,
+                 case when ud.primary_flag = 'Y' then 0 else 1 end,
+                 coalesce(nullif(w.attr3, 0), 9223372036854775807),
+                 w.workshop_id
+    </select>
+
+    <delete id="deleteByUserId" parameterType="Long">
+        delete from badge_user_department where user_id = #{userId}
+    </delete>
+
+    <delete id="deleteByUserIds">
+        delete from badge_user_department where user_id in
+        <foreach collection="array" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+    <insert id="batchInsert">
+        insert into badge_user_department
+            (user_id, workshop_id, primary_flag, create_by, create_time)
+        values
+        <foreach collection="items" item="item" separator=",">
+            (#{item.userId}, #{item.workshopId}, #{item.primaryFlag}, #{item.createBy}, #{item.createTime})
+        </foreach>
+    </insert>
+
+</mapper>

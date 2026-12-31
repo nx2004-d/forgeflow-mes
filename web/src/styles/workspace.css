@@ -1,0 +1,177 @@
+@media screen {
+  .shell {
+    --nav-width: 196px;
+    --mes-green: #006b59;
+    --mes-line: #d7e4e0;
+    --mes-heading: 20px;
+    --mes-control: 34px;
+    --el-color-primary: var(--mes-green);
+    --el-border-radius-base: 5px;
+    display: flex;
+    min-height: 100dvh;
+    background: #f2f6f5;
+    color: #183330;
+    font-family: "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .shell.nav-folded { --nav-width: 0px }
+  .nav-folded .sidebar { display: none }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--nav-width);
+    display: flex;
+    flex-direction: column;
+    background: #083e3b;
+    color: #dcefe9;
+    padding: 0 10px;
+  }
+  .sidebar .brand {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 10px;
+    font: 800 21px "Segoe UI",sans-serif;
+    letter-spacing: 2px;
+    color: white;
+  }
+  #mes-links { display: flex; flex-direction: column; min-height: 0; padding-block: 6px }
+  #mes-links nav { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #49827b transparent }
+  .sidebar nav { display: grid; gap: 2px }
+  .sidebar nav a { padding: 9px 12px; font-size: 14px; color: #d6eae5; border-radius: 5px }
+  .sidebar nav a:hover { background: #21544f }
+  .shell .sidebar nav a.router-link-exact-active { background: #d6f2e9; color: #094c42; font-weight: 650 }
+  .sidebar-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+    padding: 10px 4px;
+    border-top: 1px solid #ffffff30;
+    margin-top: auto;
+  }
+  .sidebar-account span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+  .logout,.nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: none;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 5px;
+    padding: 0 7px;
+    min-height: 34px;
+    background: transparent;
+  }
+  .nav-toggle svg { width: 19px }
+  .logout { border: 1px solid #ffffff40 }
+  .sidebar button:hover { background: #ffffff17 }
+  .shell :is(a,button,summary):focus-visible { outline: 2px solid #d88c18; outline-offset: 1px }
+  .shell > .workspace { flex: 1; min-width: 0; margin-left: var(--nav-width) }
+  .workspace > main { padding: 16px; min-width: 0 }
+  .topbar {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--mes-line);
+    background: white;
+    padding: 3px 16px 3px 10px;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .topbar .nav-toggle:hover { background: #e9f3ef }
+  .location,.orders-heading,.detail-header-target { flex: 1; min-width: 0 }
+  .location,.orders-heading { display: flex; align-items: center; gap: 10px }
+  .location { color: #607570 }
+  .location svg { width: 13px }
+  .location strong { color: #153f37 }
+  .orders-heading { justify-content: space-between; flex-wrap: wrap }
+  .orders-heading h1,.topbar .management-heading h1 { margin: 0; font-size: var(--mes-heading); letter-spacing: 0 }
+  .orders-create,.case-inbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--mes-control);
+    padding: 0 10px;
+    background: #e2f3ec;
+    color: #095f50;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .case-inbox b,.case-inbox span { background: #af4029; color: white; border-radius: 10px; padding: 1px 5px }
+  .orders-create { background: var(--mes-green); color: white }
+  .orders-create::before { content: '+'; font-size: 18px }
+  .orders-create:hover { background: #104c40 }
+  .workspace > main > :is(.coord,.workshop-view,.rt-board,.inspection-workbench,.shipping,.reminders,.plating-page) {
+    max-width: none;
+    padding: 0;
+  }
+  .workspace > main > :is(.coord,.workshop-view,.rt-board,.inspection-workbench,.shipping,.reminders,.create-page) h1 {
+    font-size: var(--mes-heading);
+    letter-spacing: 0;
+  }
+  .workspace .management-page .panel,.workspace .core-page.orders-page .core-card {
+    padding: 14px;
+    border-radius: 8px;
+    border-color: var(--mes-line);
+    margin-bottom: 12px;
+    box-shadow: none;
+  }
+  .management-page .toolbar { gap: 8px; margin-bottom: 12px }
+  .workspace .el-table { --el-table-header-bg-color: #edf4f1; --el-table-row-hover-bg-color: #e5f5ef }
+}
+@media screen and (min-width: 901px) {
+  .workspace :is(.rt-board,.workshop-view,.coord,.inspection-workbench,.shipping,.reminders)
+  :is(.rt-tabs,.rt-search,.ws-search,.co-search,.search,.order-nav,.orders,.scopes) :is(input,select,button,a) {
+    min-height: var(--mes-control);
+    padding-block: 5px;
+    font-size: 14px;
+    border-radius: 5px;
+  }
+  .workspace .management-page .el-table .el-table__cell { padding-block: 6px }
+}
+@media screen and (max-width: 900px) {
+  .shell { display: block; --nav-width: 0px; --mes-control: 42px; --mes-heading: 18px }
+  .sidebar {
+    position: static;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    padding: env(safe-area-inset-top) 10px 0;
+    font-size: 14px;
+  }
+  .sidebar .brand { min-height: 44px; font-size: 16px; letter-spacing: 1px; padding: 0 }
+  .sidebar .nav-toggle { min-height: 44px; padding: 0 4px 0 0 }
+  .sidebar-account { flex: 1; justify-content: end; min-width: 0; border: 0; margin: 0; padding: 0 }
+  .sidebar-account .logout { min-height: 40px; border: none; padding-right: 0 }
+  #mes-links { order: 1; flex-basis: 100%; min-width: 0; padding: 0 0 8px }
+  .sidebar nav { grid-template-columns: repeat(auto-fit,minmax(98px,1fr)); gap: 4px }
+  .sidebar nav a { padding: 11px 3px; text-align: center; font-size: 13px; background: #ffffff0d }
+  .workspace > main { padding: 0 }
+  .workspace > main > :is(.management-page,.core-page,.coord,.workshop-view,.rt-board,.inspection-workbench,.shipping,.reminders,.create-page,.scan-form) {
+    padding: 10px;
+    padding-bottom: max(16px,env(safe-area-inset-bottom));
+  }
+  .workspace > main > .create-page { padding-bottom: 110px }
+  .topbar { min-height: 0; padding: 0 10px; border: 0; gap: 4px 8px; justify-content: flex-end }
+  .topbar > :is(.detail-header-target,.orders-heading) { flex: 1 1 270px; padding: 5px 0 }
+  .sidebar-account .case-inbox { order: -1; color: white; padding: 0 4px; background: transparent; white-space: nowrap }
+  .sidebar-account:has(.case-inbox) > span { display:none }
+  .sidebar-account .case-inbox { flex:none }
+  .menu-open .sidebar-account:has(.case-inbox) > span { display:block }
+  .sidebar-account .case-inbox b { background:#c74d28 }
+  #mes-links nav { overflow:visible }
+  #mes-links.quick-nav { padding-bottom:4px }
+  .quick-nav nav { display:flex; gap:3px }
+  .quick-nav nav a { flex:1; min-width:0; padding:10px 0; font-size:13px }
+  .sidebar:has(.quick-nav) .sidebar-account > span { display:block }
+  .workspace .management-page .panel,.workspace .core-page.orders-page .core-card { padding: 10px; margin-bottom: 8px }
+}

@@ -1,0 +1,131 @@
+.forgeflow-ui .orders-page.core-page>.core-card,
+.forgeflow-ui .order-detail-page .order-info-layout>.core-card {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  padding:0;
+  border-radius:0;
+}
+.forgeflow-ui .orders-page .order-search .order-filters {
+  display:grid;
+  grid-template-columns:minmax(160px,460px) auto auto auto;
+  justify-content:start;
+  align-items:center;
+  gap:10px;
+}
+.forgeflow-ui .order-search .order-filters>.el-button,
+.forgeflow-ui .order-search .order-filters>.el-input .el-input__wrapper {
+  min-height:44px;
+  margin:0;
+  font-size:16px;
+  border-radius:9px;
+}
+.forgeflow-ui .orders-page .order-filters svg { margin-right:5px }
+.forgeflow-ui .orders-page #order-advanced {
+  display:grid;
+  grid-column:1/-1;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:end;
+  gap:12px;
+  padding:10px 0 16px;
+  border-bottom:1px solid var(--mes-line);
+}
+.forgeflow-ui .orders-page #order-advanced :is(.el-input__wrapper,.el-select__wrapper,input[type=date],.el-button) { min-height:40px }
+.forgeflow-ui .orders-page #order-advanced .filter-actions { grid-column:auto }
+.forgeflow-ui .orders-page .list-heading { align-items:center;margin:14px 0 12px }
+.forgeflow-ui .orders-page .list-heading h2 { margin:0;font-size:20px;color:var(--mes-ink) }
+.forgeflow-ui .orders-page .list-heading small { margin-left:8px;font-weight:400;font-size:14px;color:#58645f }
+.forgeflow-ui .orders-page .list-heading-actions .el-button { min-height:40px }
+.forgeflow-ui .orders-page .spreadsheet-orders {
+  --el-table-header-bg-color:var(--mes-paper,#fdfbf8);
+  --el-table-bg-color:var(--mes-paper,#fdfbf8);
+  --el-table-tr-bg-color:var(--mes-paper,#fdfbf8);
+  --el-table-row-hover-bg-color:#eff6f1;
+  --el-table-border-color:var(--mes-line);
+  --el-table-header-text-color:#53605b;
+  --el-table-text-color:#242d2a;
+  font-size:16px;
+}
+.forgeflow-ui .orders-page .spreadsheet-orders .el-table__cell { padding:14px 0 }
+.forgeflow-ui .orders-page .spreadsheet-orders .el-table-fixed-column--right,
+.forgeflow-ui .orders-page .spreadsheet-orders .el-table-fixed-column--left { background-color:var(--mes-paper,#fdfbf8) }
+.forgeflow-ui .orders-page .spreadsheet-orders th.el-table__cell { font-size:15px;font-weight:500 }
+.forgeflow-ui .orders-page .order-serial-artwork { min-height:58px;gap:14px }
+.forgeflow-ui .orders-page .order-serial { flex:1;overflow-wrap:anywhere }
+.forgeflow-ui .orders-page .order-serial strong { color:var(--mes-ink);display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap }
+.forgeflow-ui .orders-page .order-serial strong+a { font-size:15px;font-weight:400;color:#596562 }
+.forgeflow-ui .orders-page .order-serial-artwork .art-cell { order:-1;min-width:0 }
+.forgeflow-ui .orders-page .order-serial-artwork .art-cell button { display:grid;justify-items:center;gap:0;padding:0;font-size:12px }
+.forgeflow-ui .orders-page .order-serial-artwork .art-cell img { width:70px;height:64px;object-fit:contain;border:0 }
+.forgeflow-ui .orders-page .core-status.exception { color:#b42318 }
+.forgeflow-ui .orders-page .core-status.ended { color:#5a625f }
+.forgeflow-ui .orders-page .open-order { color:var(--mes-green);display:inline-flex;gap:6px;align-items:center;min-height:44px }
+.forgeflow-ui .orders-page .pagination-scroll { overflow:auto }
+
+@media screen {
+  .forgeflow-ui .order-detail-page .el-tabs__item { height:52px;font-size:17px;font-weight:600 }
+  .forgeflow-ui .order-detail-page .el-tabs__active-bar { background:var(--mes-green);height:3px }
+  .forgeflow-ui .order-detail-page .el-tabs__nav-wrap::after { height:1px;background:var(--mes-line) }
+  .forgeflow-ui .order-detail-page .order-overview {
+    display:flex;
+    align-items:center;
+    gap:clamp(18px,3vw,48px);
+    border-bottom:1px solid var(--mes-line);
+    padding:14px 0 26px;
+    margin-bottom:22px;
+  }
+  .forgeflow-ui .order-overview .order-cover {
+    position:relative;
+    padding:0;
+    background:none;
+    border:0;
+    flex:0 0 38%;
+    min-width:0;
+    color:var(--mes-ink);
+    cursor:zoom-in;
+  }
+  .forgeflow-ui .order-overview .order-cover img { display:block;width:100%;height:clamp(200px,21vw,320px);object-fit:contain }
+  .forgeflow-ui .order-cover svg { width:22px;height:22px;position:absolute;right:0;top:0 }
+  .forgeflow-ui .order-overview-info { flex:1;min-width:0;overflow-wrap:anywhere;font-size:16px }
+  .forgeflow-ui .order-overview-info h2 { color:var(--mes-ink);font-size:clamp(23px,2.3vw,34px);margin:0 }
+  .forgeflow-ui .order-overview-info p { margin:6px 0 20px;color:#57615e }
+  .forgeflow-ui .order-overview-info dl { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0 0 22px }
+  .forgeflow-ui .order-overview-info dl div { display:grid;grid-template-columns:3.5em 1fr }
+  .forgeflow-ui .order-overview-info dt { color:#636c69 }
+  .forgeflow-ui .order-overview-info dd { margin:0;font-weight:600 }
+  .forgeflow-ui .order-jumps { display:flex;gap:10px;flex-wrap:wrap }
+  .forgeflow-ui .order-jumps .el-button { margin:0;min-height:44px }
+  .forgeflow-ui .order-editor { scroll-margin-top:104px;min-width:0 }
+  .forgeflow-ui .order-editor .toolbar { display:flex;flex-wrap:wrap;gap:10px }
+  .forgeflow-ui .order-editor .toolbar .el-button { margin:0 }
+}
+@media print {
+  .order-detail-page .order-overview { display:none }
+}
+@media (max-width:900px) {
+  .forgeflow-ui .orders-page .order-search .order-filters { grid-template-columns:minmax(0,1fr) auto auto;gap:6px }
+  .forgeflow-ui .order-search .order-filters>.el-button { padding-inline:9px;font-size:14px }
+  .forgeflow-ui .orders-page #order-advanced { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px }
+  .forgeflow-ui .orders-page #order-advanced .filter-actions { grid-column:1/-1 }
+  .forgeflow-ui .orders-page .list-heading { margin:0 }
+  .forgeflow-ui .orders-page .list-heading-actions .el-button { min-height:42px;border-radius:7px }
+  .forgeflow-ui .orders-page .order-line { padding:15px 0 }
+  .forgeflow-ui .orders-page .order-main { gap:12px;min-height:76px }
+  .forgeflow-ui .orders-page .order-state { margin-left:auto;background:none;font-weight:500;padding:0;font-size:13px }
+  .forgeflow-ui .orders-page .order-type { background:#e6f0ea;color:var(--mes-green) }
+  .forgeflow-ui .orders-page .order-spec:not(:empty) { margin:5px 0 }
+  .forgeflow-ui .orders-page .order-spec b { font-size:15px;margin-left:auto }
+  .forgeflow-ui .orders-page .order-dates { justify-content:space-between;gap:4px }
+  .forgeflow-ui .orders-page .order-main .art-cell img { border:0 }
+  .forgeflow-ui .order-detail-page .el-tabs__item { font-size:16px;height:46px }
+}
+@media (max-width:660px) {
+  .forgeflow-ui .order-detail-page .order-overview { display:block;padding:8px 0 22px }
+  .forgeflow-ui .order-overview .order-cover { display:block;width:100%;margin-bottom:14px }
+  .forgeflow-ui .order-overview .order-cover img { height:clamp(158px,46vw,230px) }
+  .forgeflow-ui .order-overview-info dl { grid-template-columns:minmax(0,1fr);gap:10px }
+  .forgeflow-ui .order-overview-info dl div { grid-template-columns:38% minmax(0,1fr) }
+  .forgeflow-ui .order-jumps .el-button { flex:1 }
+  .forgeflow-ui .order-editor .toolbar { gap:6px }
+  .forgeflow-ui .order-editor .toolbar .el-button { padding-inline:10px }
+}

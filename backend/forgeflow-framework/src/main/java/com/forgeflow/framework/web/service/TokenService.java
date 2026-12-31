@@ -1,0 +1,323 @@
+package com.forgeflow.framework.web.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import javax.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import com.forgeflow.common.constant.Constants;
+import com.forgeflow.common.core.domain.entity.SysUser;
+import com.forgeflow.common.core.domain.model.LoginUser;
+import com.forgeflow.common.core.redis.RedisCache;
+import com.forgeflow.common.enums.UserStatus;
+import com.forgeflow.common.exception.ServiceException;
+import com.forgeflow.common.utils.ServletUtils;
+import com.forgeflow.common.utils.StringUtils;
+import com.forgeflow.common.utils.ip.AddressUtils;
+import com.forgeflow.common.utils.ip.IpUtils;
+import com.forgeflow.common.utils.uuid.IdUtils;
+import com.forgeflow.system.mapper.SysUserMapper;
+import eu.bitwalker.useragentutils.UserAgent;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+
+/**
+ * token验证处理
+ *
+ * @author ForgeFlow contributors
+ */
+@Component
+public class TokenService
+{
+    // 令牌自定义标识
+    @Value("${token.header}")
+    private String header;
+
+    // 令牌秘钥
+    @Value("${token.secret}")
+    private String secret;
+
+    // 令牌有效期（默认30分钟）
+    @Value("${token.expireTime}")
+    private int expireTime;
+
+    protected static final long MILLIS_SECOND = 1000;
+
+    protected static final long MILLIS_MINUTE = 60 * MILLIS_SECOND;
+
+    private static final Long MILLIS_MINUTE_TEN = 20 * 60 * 1000L;
+
+    private static final String STAFF_REVOKED_TOKEN_KEY = "staff_revoked_tokens:";
+    private static final String AUTH_VERSION = "authVersion";
+
+    @Autowired
+    private RedisCache redisCache;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private SysUserMapper userMapper;
+
+    /**
+     * 获取用户身份信息
+     *
+     * @return 用户信息
+     */
+    public LoginUser getLoginUser(HttpServletRequest request)
+    {
+        return getUserByToken(getToken(request));
+    }
+
+    /**
+     * 设置用户身份信息
+     */
+    public void setLoginUser(LoginUser loginUser)
+    {
+        if (StringUtils.isNotNull(loginUser) && StringUtils.isNotEmpty(loginUser.getToken()))
+        {
+            refreshToken(loginUser);
+        }
+    }
+
+    /**
+     * 删除用户身份信息
+     */
+    public void delLoginUser(String token)
+    {
+        if (StringUtils.isNotEmpty(token))
+        {
+            String userKey = getTokenKey(token);
+            redisCache.deleteObject(userKey);
+        }
+    }
+
+    /** Revoke an exact session after committing an employee authorization change. */
+    public void revokeStaffToken(String token)
+    {
+        if (StringUtils.isNotEmpty(token))
+        {
+            // Keep the marker beyond the lifetime of a concurrent refresh.
+            redisCache.setCacheObject(STAFF_REVOKED_TOKEN_KEY + token, Boolean.TRUE,
+                    Math.max(1, expireTime) + 5, TimeUnit.MINUTES);
+            redisCache.deleteObject(getTokenKey(token));
+        }
+    }
+
+    /**
+     * 创建令牌
+     *
+     * @param loginUser 用户信息
+     * @return 令牌
+     */
+    @Transactional
+    public String createToken(LoginUser loginUser)
+    {
+        Long version = loginUser.getUser().getAuthVersion();
+        if (version == null)
+        {
+            throw new IllegalStateException("缺少账号权限版本");
+        }
+        String token = IdUtils.fastUUID();
+        loginUser.setToken(token);
+        setUserAgent(loginUser);
+        // A concurrent account change must either see this session after commit,
+        // or complete first and cause this authentication snapshot to be rejected.
+        requireCurrentLoginCredentials(loginUser, version);
+        refreshToken(loginUser);
+
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(Constants.LOGIN_USER_KEY, token);
+        // 固定登录时的版本，令牌续期或并发写回缓存不能恢复已撤销的会话。
+        claims.put(AUTH_VERSION, version.toString());
+        return createToken(claims);
+    }
+
+    private void requireCurrentLoginCredentials(LoginUser loginUser, Long version)
+    {
+        SysUser authenticated = loginUser.getUser();
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT user_name,password,status,del_flag,auth_version FROM sys_user WHERE user_id=? FOR SHARE",
+                loginUser.getUserId());
+        if (rows.isEmpty())
+        {
+            throw new ServiceException("账号信息已变化，请重新登录");
+        }
+        Map<String, Object> current = rows.get(0);
+        if (!Objects.equals(authenticated.getUserName(), current.get("user_name"))
+                || !Objects.equals(authenticated.getPassword(), current.get("password"))
+                || !UserStatus.OK.getCode().equals(current.get("status"))
+                || !UserStatus.OK.getCode().equals(current.get("del_flag"))
+                || !version.equals(current.get("auth_version")))
+        {
+            throw new ServiceException("账号信息已变化，请重新登录");
+        }
+    }
+
+    /**
+     * 验证令牌有效期，相差不足20分钟，自动刷新缓存
+     *
+     * @param loginUser
+     * @return 令牌
+     */
+    public void verifyToken(LoginUser loginUser)
+    {
+        long expireTime = loginUser.getExpireTime();
+        long currentTime = System.currentTimeMillis();
+        if (expireTime - currentTime <= MILLIS_MINUTE_TEN)
+        {
+            refreshToken(loginUser);
+        }
+    }
+
+    /**
+     * 刷新令牌有效期
+     *
+     * @param loginUser 登录信息
+     */
+    public void refreshToken(LoginUser loginUser)
+    {
+        String token = loginUser.getToken();
+        if (isStaffRevoked(token))
+        {
+            return;
+        }
+        loginUser.setLoginTime(System.currentTimeMillis());
+        loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
+        // 根据uuid将loginUser缓存
+        String userKey = getTokenKey(token);
+        redisCache.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);
+        // Revocation may have occurred between the check and the cache write.
+        if (isStaffRevoked(token))
+        {
+            redisCache.deleteObject(userKey);
+        }
+    }
+
+    /**
+     * 设置用户代理信息
+     *
+     * @param loginUser 登录信息
+     */
+    public void setUserAgent(LoginUser loginUser)
+    {
+        UserAgent userAgent = UserAgent.parseUserAgentString(ServletUtils.getRequest().getHeader("User-Agent"));
+        String ip = IpUtils.getIpAddr(ServletUtils.getRequest());
+        loginUser.setIpaddr(ip);
+        loginUser.setLoginLocation(AddressUtils.getRealAddressByIP(ip));
+        loginUser.setBrowser(userAgent.getBrowser().getName());
+        loginUser.setOs(userAgent.getOperatingSystem().getName());
+    }
+
+    /**
+     * 从数据声明生成令牌
+     *
+     * @param claims 数据声明
+     * @return 令牌
+     */
+    private String createToken(Map<String, Object> claims)
+    {
+        String token = Jwts.builder()
+                .setClaims(claims)
+                .signWith(SignatureAlgorithm.HS512, secret).compact();
+        return token;
+    }
+
+    /**
+     * 从令牌中获取数据声明
+     *
+     * @param token 令牌
+     * @return 数据声明
+     */
+    private Claims parseToken(String token)
+    {
+        return Jwts.parser()
+                .setSigningKey(secret)
+                .parseClaimsJws(token)
+                .getBody();
+    }
+
+    /**
+     * 从令牌中获取用户名
+     *
+     * @param token 令牌
+     * @return 用户名
+     */
+    public String getUsernameFromToken(String token)
+    {
+        Claims claims = parseToken(token);
+        return claims.getSubject();
+    }
+
+    /**
+     * 获取请求token
+     *
+     * @param request
+     * @return token
+     */
+    private String getToken(HttpServletRequest request)
+    {
+        String token = request.getHeader(header);
+        if (StringUtils.isNotEmpty(token) && token.startsWith(Constants.TOKEN_PREFIX))
+        {
+            token = token.replace(Constants.TOKEN_PREFIX, "");
+        }
+        return token;
+    }
+
+    private String getTokenKey(String uuid)
+    {
+        return Constants.LOGIN_TOKEN_KEY + uuid;
+    }
+
+    private boolean isStaffRevoked(String uuid)
+    {
+        return Boolean.TRUE.equals(redisCache.getCacheObject(STAFF_REVOKED_TOKEN_KEY + uuid));
+    }
+
+    /**
+     * 根据Token获取对应的用户
+     * @param token
+     * @return
+     */
+    public LoginUser getUserByToken(String token){
+        if (StringUtils.isNotEmpty(token))
+        {
+            try
+            {
+                Claims claims = parseToken(token);
+                // 解析对应的权限以及用户信息
+                String uuid = (String) claims.get(Constants.LOGIN_USER_KEY);
+                if (StringUtils.isEmpty(uuid))
+                {
+                    return null;
+                }
+                String userKey = getTokenKey(uuid);
+                LoginUser user = redisCache.getCacheObject(userKey);
+                if (user == null)
+                {
+                    return null;
+                }
+                Long version = userMapper.selectActiveAuthVersion(user.getUserId());
+                if (version == null || !version.toString().equals(claims.get(AUTH_VERSION)))
+                {
+                    redisCache.deleteObject(userKey);
+                    return null;
+                }
+                // Check the exact-session marker last, including revocation during the database read.
+                return isStaffRevoked(uuid) ? null : user;
+            }
+            catch (Exception e)
+            {
+            }
+        }
+        return null;
+    }
+}
